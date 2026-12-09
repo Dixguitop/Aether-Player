@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Aether</string>
+    <string name="app_full_name">Aether Player</string>
+    <string name="app_tagline">Tu música. Pura y local.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Bienvenido a Aether</string>
+    <string name="onboarding_welcome_subtitle">Tu reproductor de música local elegante y privado</string>
+    <string name="onboarding_folder_title">Selecciona tu música</string>
+    <string name="onboarding_folder_subtitle">Elige la carpeta donde se encuentran tus archivos de audio</string>
+    <string name="onboarding_folder_music">Carpeta Music</string>
+    <string name="onboarding_folder_download">Carpeta Download</string>
+    <string name="onboarding_folder_custom">Seleccionar carpeta…</string>
+    <string name="onboarding_folder_create">Crear carpeta Aether</string>
+    <string name="onboarding_permissions_title">Permisos necesarios</string>
+    <string name="onboarding_permissions_subtitle">Aether necesita acceso a tus archivos de audio y notificaciones</string>
+    <string name="onboarding_permission_audio">Acceso a archivos de audio</string>
+    <string name="onboarding_permission_audio_desc">Para detectar y reproducir tu música local</string>
+    <string name="onboarding_permission_notification">Notificaciones</string>
+    <string name="onboarding_permission_notification_desc">Para controlar la reproducción desde la barra de notificaciones</string>
+    <string name="onboarding_theme_title">Personaliza tu experiencia</string>
+    <string name="onboarding_theme_subtitle">Elige el tema y el color de acento</string>
+    <string name="onboarding_finish_title">¡Todo listo!</string>
+    <string name="onboarding_finish_subtitle">Ya puedes disfrutar de tu música</string>
+    <string name="onboarding_next">Siguiente</string>
+    <string name="onboarding_back">Atrás</string>
+    <string name="onboarding_start">Empezar</string>
+    <string name="onboarding_grant">Conceder</string>
+    <string name="onboarding_skip">Omitir por ahora</string>
+
+    <!-- Navegación -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_songs">Canciones</string>
+    <string name="nav_albums">Álbumes</string>
+    <string name="nav_artists">Artistas</string>
+    <string name="nav_folders">Carpetas</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="nav_search">Buscar</string>
+
+    <!-- Biblioteca -->
+    <string name="library_empty_title">No se encontraron canciones</string>
+    <string name="library_empty_subtitle">No hay archivos de audio en la carpeta seleccionada</string>
+    <string name="library_empty_path">Carpeta: %1$s</string>
+    <string name="library_scan">Volver a escanear</string>
+    <string name="library_change_folder">Cambiar carpeta</string>
+    <string name="library_songs_count">%1$d canciones</string>
+    <string name="library_albums_count">%1$d álbumes</string>
+    <string name="library_artists_count">%1$d artistas</string>
+    <string name="unknown_artist">Artista desconocido</string>
+    <string name="unknown_album">Álbum desconocido</string>
+    <string name="unknown_title">Sin título</string>
+
+    <!-- Reproductor -->
+    <string name="player_now_playing">Reproduciendo ahora</string>
+    <string name="player_queue">Cola de reproducción</string>
+    <string name="player_shuffle">Aleatorio</string>
+    <string name="player_repeat">Repetir</string>
+    <string name="player_repeat_one">Repetir una</string>
+    <string name="player_repeat_all">Repetir todas</string>
+    <string name="player_play">Reproducir</string>
+    <string name="player_pause">Pausar</string>
+    <string name="player_next">Siguiente</string>
+    <string name="player_previous">Anterior</string>
+    <string name="player_seek">Buscar posición</string>
+
+    <!-- Ajustes -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_accent">Color de acento</string>
+    <string name="settings_library">Biblioteca</string>
+    <string name="settings_folder">Carpeta musical</string>
+    <string name="settings_rescan">Volver a escanear biblioteca</string>
+    <string name="settings_sort">Ordenación predeterminada</string>
+    <string name="settings_playback">Reproducción</string>
+    <string name="settings_remember_position">Recordar posición</string>
+    <string name="settings_crossfade">Fundido entre canciones</string>
+    <string name="settings_about">Acerca de</string>
+    <string name="settings_version">Versión %1$s</string>
+    <string name="settings_reset">Restablecer configuración</string>
+    <string name="settings_reset_confirm">¿Restablecer todos los ajustes y volver al asistente inicial?</string>
+    <string name="settings_reset_yes">Restablecer</string>
+    <string name="settings_reset_no">Cancelar</string>
+
+    <!-- Ordenación -->
+    <string name="sort_title">Título</string>
+    <string name="sort_artist">Artista</string>
+    <string name="sort_album">Álbum</string>
+    <string name="sort_duration">Duración</string>
+    <string name="sort_date">Fecha</string>
+
+    <!-- Comunes -->
+    <string name="action_ok">Aceptar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_search">Buscar</string>
+    <string name="loading">Cargando…</string>
+    <string name="error_generic">Ha ocurrido un error</string>
+    <string name="error_permission_denied">Permiso denegado. Algunas funciones no estarán disponibles.</string>
+    <string name="search_hint">Buscar canciones, artistas o álbumes…</string>
+    <string name="no_results">Sin resultados</string>
+</resources>

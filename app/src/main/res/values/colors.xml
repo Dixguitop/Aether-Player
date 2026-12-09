@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="aether_background">#0D0D12</color>
+    <color name="aether_surface">#16161E</color>
+    <color name="aether_surface_variant">#1E1E2A</color>
+    <color name="aether_primary">#7C4DFF</color>
+    <color name="aether_primary_variant">#651FFF</color>
+    <color name="aether_secondary">#B388FF</color>
+    <color name="aether_on_primary">#FFFFFF</color>
+    <color name="aether_on_background">#E8E8F0</color>
+    <color name="aether_on_surface">#E0E0E8</color>
+    <color name="aether_outline">#2A2A38</color>
+    <color name="ic_launcher_background">#0D0D12</color>
+</resources>
