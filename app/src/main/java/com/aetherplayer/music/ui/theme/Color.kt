@@ -1,6 +1,7 @@
 package com.aetherplayer.music.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import com.aetherplayer.music.R
 import com.aetherplayer.music.data.preferences.AccentColor
 
 val AetherBackground = Color(0xFF0D0D12)
@@ -27,4 +28,13 @@ fun AccentColor.toColorContainer(): Color = when (this) {
     AccentColor.PINK -> Color(0xFF3A0A1E)
     AccentColor.ORANGE -> Color(0xFF3A1E0A)
     AccentColor.GREEN -> Color(0xFF0A2E1A)
+}
+
+fun AccentColor.labelRes(): Int = when (this) {
+    AccentColor.PURPLE -> R.string.accent_purple
+    AccentColor.TEAL -> R.string.accent_teal
+    AccentColor.BLUE -> R.string.accent_blue
+    AccentColor.PINK -> R.string.accent_pink
+    AccentColor.ORANGE -> R.string.accent_orange
+    AccentColor.GREEN -> R.string.accent_green
 }

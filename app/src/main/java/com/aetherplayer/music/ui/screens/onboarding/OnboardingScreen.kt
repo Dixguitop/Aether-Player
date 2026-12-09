@@ -1,12 +1,7 @@
 package com.aetherplayer.music.ui.screens.onboarding
 
 import android.Manifest
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
-import android.provider.DocumentsContract
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,13 +19,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.aetherplayer.music.R
 import com.aetherplayer.music.data.preferences.AccentColor
 import com.aetherplayer.music.data.preferences.ThemeMode
+import com.aetherplayer.music.ui.components.folderLabel
+import com.aetherplayer.music.ui.components.primaryStorageHint
+import com.aetherplayer.music.ui.components.rememberFolderPicker
+import com.aetherplayer.music.ui.theme.labelRes
 import com.aetherplayer.music.ui.theme.toColor
 import com.aetherplayer.music.ui.viewmodel.MainViewModel
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
@@ -47,22 +48,21 @@ fun OnboardingScreen(
     var selectedFolderUri by remember { mutableStateOf<String?>(null) }
     var selectedTheme by remember { mutableStateOf(ThemeMode.DARK) }
     var selectedAccent by remember { mutableStateOf(AccentColor.PURPLE) }
+    var songCountPreview by remember { mutableIntStateOf(-1) }
+    var isCheckingFolder by remember { mutableStateOf(false) }
 
-    val context = LocalContext.current
+    val pickFolder = rememberFolderPicker { uri ->
+        if (viewModel.takeFolderAccess(uri)) selectedFolderUri = uri.toString()
+    }
 
-    val folderLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocumentTree()
-    ) { uri: Uri? ->
-        if (uri != null) {
-            try {
-                context.contentResolver.takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION
-                )
-                selectedFolderUri = uri.toString()
-            } catch (e: SecurityException) {
-                e.printStackTrace()
-            }
+    LaunchedEffect(selectedFolderUri) {
+        val folder = selectedFolderUri
+        if (folder == null) {
+            songCountPreview = -1
+        } else {
+            isCheckingFolder = true
+            songCountPreview = viewModel.countSongsInFolder(folder)
+            isCheckingFolder = false
         }
     }
 
@@ -80,9 +80,10 @@ fun OnboardingScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .padding(24.dp)
     ) {
-        // Indicator
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center
@@ -108,7 +109,11 @@ fun OnboardingScreen(
                 0 -> WelcomeStep(onNext = { step = 1 })
                 1 -> FolderStep(
                     selectedUri = selectedFolderUri,
-                    onSelectFolder = { folderLauncher.launch(null) },
+                    songCount = songCountPreview,
+                    isChecking = isCheckingFolder,
+                    onPickMusic = { pickFolder(primaryStorageHint("Music")) },
+                    onPickDownload = { pickFolder(primaryStorageHint("Download")) },
+                    onPickCustom = { pickFolder(null) },
                     onNext = { step = 2 },
                     onBack = { step = 0 }
                 )
@@ -126,12 +131,11 @@ fun OnboardingScreen(
                     onThemeChange = { selectedTheme = it },
                     onAccentChange = { selectedAccent = it },
                     onFinish = {
-                        viewModel.setThemeMode(selectedTheme)
-                        viewModel.setAccentColor(selectedAccent)
-                        viewModel.completeOnboarding(selectedFolderUri)
+                        viewModel.completeOnboarding(selectedFolderUri, selectedTheme, selectedAccent)
                         onFinished()
                     },
-                    onBack = { step = 2 }
+                    onBack = { step = 2 },
+                    canFinish = true
                 )
             }
         }
@@ -165,10 +169,7 @@ private fun WelcomeStep(onNext: () -> Unit) {
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(48.dp))
-        Button(
-            onClick = onNext,
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.onboarding_next))
         }
     }
@@ -177,7 +178,11 @@ private fun WelcomeStep(onNext: () -> Unit) {
 @Composable
 private fun FolderStep(
     selectedUri: String?,
-    onSelectFolder: () -> Unit,
+    songCount: Int,
+    isChecking: Boolean,
+    onPickMusic: () -> Unit,
+    onPickDownload: () -> Unit,
+    onPickCustom: () -> Unit,
     onNext: () -> Unit,
     onBack: () -> Unit
 ) {
@@ -192,15 +197,60 @@ private fun FolderStep(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            stringResource(R.string.onboarding_folder_recommendations),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Spacer(modifier = Modifier.height(8.dp))
 
         FolderOption(
             icon = Icons.Default.Folder,
-            title = stringResource(R.string.onboarding_folder_custom),
-            subtitle = if (selectedUri != null) "Carpeta seleccionada" else "Abrir selector de carpetas",
-            selected = selectedUri != null,
-            onClick = onSelectFolder
+            title = stringResource(R.string.onboarding_folder_music),
+            subtitle = stringResource(R.string.onboarding_folder_music_hint),
+            selected = false,
+            onClick = onPickMusic
         )
+        Spacer(modifier = Modifier.height(8.dp))
+        FolderOption(
+            icon = Icons.Default.Download,
+            title = stringResource(R.string.onboarding_folder_download),
+            subtitle = stringResource(R.string.onboarding_folder_download_hint),
+            selected = false,
+            onClick = onPickDownload
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        FolderOption(
+            icon = Icons.Default.CreateNewFolder,
+            title = stringResource(R.string.onboarding_folder_custom),
+            subtitle = if (selectedUri != null) {
+                stringResource(R.string.onboarding_folder_selected, folderLabel(selectedUri))
+            } else {
+                stringResource(R.string.onboarding_folder_custom_hint)
+            },
+            selected = selectedUri != null,
+            onClick = onPickCustom
+        )
+
+        if (isChecking) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.onboarding_folder_checking), style = MaterialTheme.typography.bodySmall)
+            }
+        } else if (songCount >= 0 && selectedUri != null) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = if (songCount == 0) stringResource(R.string.onboarding_folder_empty)
+                else stringResource(R.string.onboarding_folder_found, songCount),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (songCount == 0) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.primary
+            )
+        }
 
         Spacer(modifier = Modifier.weight(1f))
 
@@ -208,7 +258,7 @@ private fun FolderStep(
             TextButton(onClick = onBack) {
                 Text(stringResource(R.string.onboarding_back))
             }
-            Button(onClick = onNext, enabled = true) {
+            Button(onClick = onNext) {
                 Text(stringResource(R.string.onboarding_next))
             }
         }
@@ -217,7 +267,7 @@ private fun FolderStep(
 
 @Composable
 private fun FolderOption(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     title: String,
     subtitle: String,
     selected: Boolean,
@@ -335,7 +385,8 @@ private fun ThemeStep(
     onThemeChange: (ThemeMode) -> Unit,
     onAccentChange: (AccentColor) -> Unit,
     onFinish: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    canFinish: Boolean
 ) {
     Column(
         modifier = Modifier
@@ -354,7 +405,7 @@ private fun ThemeStep(
         )
         Spacer(modifier = Modifier.height(24.dp))
 
-        Text("Tema", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.onboarding_theme_label), style = MaterialTheme.typography.titleMedium)
         Spacer(modifier = Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ThemeMode.entries.forEach { mode ->
@@ -363,11 +414,13 @@ private fun ThemeStep(
                     onClick = { onThemeChange(mode) },
                     label = {
                         Text(
-                            when (mode) {
-                                ThemeMode.SYSTEM -> "Sistema"
-                                ThemeMode.LIGHT -> "Claro"
-                                ThemeMode.DARK -> "Oscuro"
-                            }
+                            stringResource(
+                                when (mode) {
+                                    ThemeMode.SYSTEM -> R.string.settings_theme_system
+                                    ThemeMode.LIGHT -> R.string.settings_theme_light
+                                    ThemeMode.DARK -> R.string.settings_theme_dark
+                                }
+                            )
                         )
                     }
                 )
@@ -375,10 +428,11 @@ private fun ThemeStep(
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-        Text("Color de acento", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.onboarding_accent_label), style = MaterialTheme.typography.titleMedium)
         Spacer(modifier = Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             AccentColor.entries.forEach { accent ->
+                val accentLabel = stringResource(accent.labelRes())
                 Box(
                     modifier = Modifier
                         .size(40.dp)
@@ -389,19 +443,19 @@ private fun ThemeStep(
                             color = Color.White,
                             shape = CircleShape
                         )
+                        .semantics { contentDescription = accentLabel }
                         .clickable { onAccentChange(accent) }
                 )
             }
         }
 
-        Spacer(modifier = Modifier.weight(1f))
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(48.dp))
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = onBack) {
                 Text(stringResource(R.string.onboarding_back))
             }
-            Button(onClick = onFinish) {
+            Button(onClick = onFinish, enabled = canFinish) {
                 Text(stringResource(R.string.onboarding_start))
             }
         }

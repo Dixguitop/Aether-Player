@@ -1,10 +1,7 @@
 package com.aetherplayer.music.ui.screens.settings
 
-import android.content.Intent
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -17,16 +14,22 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aetherplayer.music.BuildConfig
 import com.aetherplayer.music.R
 import com.aetherplayer.music.data.preferences.AccentColor
 import com.aetherplayer.music.data.preferences.SortOrder
 import com.aetherplayer.music.data.preferences.ThemeMode
+import com.aetherplayer.music.ui.components.SleepTimerDialog
+import com.aetherplayer.music.ui.components.folderLabel
+import com.aetherplayer.music.ui.components.rememberFolderPicker
+import com.aetherplayer.music.ui.theme.labelRes
 import com.aetherplayer.music.ui.theme.toColor
+import com.aetherplayer.music.util.TimeFormat
 import com.aetherplayer.music.ui.viewmodel.MainViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,28 +38,15 @@ fun SettingsScreen(
     viewModel: MainViewModel,
     onReset: () -> Unit
 ) {
-    val preferences by viewModel.preferences.collectAsState()
-    val context = LocalContext.current
+    val preferences by viewModel.settings.collectAsStateWithLifecycle()
+    val sleepRemaining by viewModel.sleepRemainingMs.collectAsStateWithLifecycle()
+    var showSleepDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var showAccentDialog by remember { mutableStateOf(false) }
     var showSortDialog by remember { mutableStateOf(false) }
 
-    val folderLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocumentTree()
-    ) { uri: Uri? ->
-        if (uri != null) {
-            try {
-                context.contentResolver.takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION
-                )
-                viewModel.setMusicFolder(uri.toString())
-            } catch (e: SecurityException) {
-                e.printStackTrace()
-            }
-        }
-    }
+    val pickFolder = rememberFolderPicker { viewModel.onFolderPicked(it) }
 
     Scaffold(
         topBar = {
@@ -69,7 +59,6 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
-            // Apariencia
             SettingsSection(title = stringResource(R.string.settings_appearance)) {
                 SettingsItem(
                     title = stringResource(R.string.settings_theme),
@@ -82,21 +71,20 @@ fun SettingsScreen(
                 )
                 SettingsItem(
                     title = stringResource(R.string.settings_accent),
-                    subtitle = preferences.accentColor.name.lowercase().replaceFirstChar { it.uppercase() },
+                    subtitle = stringResource(preferences.accentColor.labelRes()),
                     onClick = { showAccentDialog = true }
                 )
             }
 
-            // Biblioteca
             SettingsSection(title = stringResource(R.string.settings_library)) {
                 SettingsItem(
                     title = stringResource(R.string.settings_folder),
-                    subtitle = preferences.musicFolderUri?.takeLast(40) ?: "No seleccionada",
-                    onClick = { folderLauncher.launch(null) }
+                    subtitle = if (preferences.musicFolderUri == null) stringResource(R.string.settings_folder_none) else folderLabel(preferences.musicFolderUri),
+                    onClick = { pickFolder(null) }
                 )
                 SettingsItem(
                     title = stringResource(R.string.settings_rescan),
-                    subtitle = "Actualizar lista de canciones",
+                    subtitle = stringResource(R.string.settings_rescan_hint),
                     onClick = { viewModel.rescanLibrary() }
                 )
                 SettingsItem(
@@ -112,7 +100,24 @@ fun SettingsScreen(
                 )
             }
 
-            // Acerca de
+            SettingsSection(title = stringResource(R.string.settings_playback)) {
+                SettingsSwitchItem(
+                    title = stringResource(R.string.settings_remember_position),
+                    subtitle = stringResource(R.string.settings_remember_position_hint),
+                    checked = preferences.rememberPosition,
+                    onCheckedChange = viewModel::setRememberPosition
+                )
+                SettingsItem(
+                    title = stringResource(R.string.sleep_timer_title),
+                    subtitle = if (sleepRemaining > 0L) {
+                        stringResource(R.string.sleep_timer_active, TimeFormat.duration(sleepRemaining))
+                    } else {
+                        stringResource(R.string.sleep_timer_inactive)
+                    },
+                    onClick = { showSleepDialog = true }
+                )
+            }
+
             SettingsSection(title = stringResource(R.string.settings_about)) {
                 SettingsItem(
                     title = stringResource(R.string.app_full_name),
@@ -120,7 +125,7 @@ fun SettingsScreen(
                 )
                 SettingsItem(
                     title = stringResource(R.string.settings_reset),
-                    subtitle = "Volver al asistente inicial",
+                    subtitle = stringResource(R.string.settings_reset_hint),
                     onClick = { showResetDialog = true }
                 )
             }
@@ -129,7 +134,15 @@ fun SettingsScreen(
         }
     }
 
-    // Diálogos
+    if (showSleepDialog) {
+        SleepTimerDialog(
+            remainingMs = sleepRemaining,
+            onStart = viewModel::startSleepTimer,
+            onCancelTimer = viewModel::cancelSleepTimer,
+            onDismiss = { showSleepDialog = false }
+        )
+    }
+
     if (showThemeDialog) {
         AlertDialog(
             onDismissRequest = { showThemeDialog = false },
@@ -184,11 +197,18 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
                     AccentColor.entries.forEach { accent ->
+                        val label = stringResource(accent.labelRes())
                         Box(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(CircleShape)
                                 .background(accent.toColor())
+                                .border(
+                                    width = if (preferences.accentColor == accent) 3.dp else 0.dp,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    shape = CircleShape
+                                )
+                                .semantics { contentDescription = label }
                                 .clickable {
                                     viewModel.setAccentColor(accent)
                                     showAccentDialog = false
@@ -321,5 +341,31 @@ private fun SettingsItem(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+    }
+}
+
+@Composable
+private fun SettingsSwitchItem(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

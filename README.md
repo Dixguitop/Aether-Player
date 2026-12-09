@@ -1,0 +1,31 @@
+# AetherPlayer
+
+Reproductor de música local para Android (Jetpack Compose, Media3, DataStore). minSdk 26, targetSdk 35.
+
+## Funciones
+
+- Biblioteca limitada a la carpeta elegida mediante Storage Access Framework, con permiso persistente, subcarpetas, detección de audio, eliminación de duplicados y recuperación cuando se pierde el permiso.
+- Metadatos desde MediaStore (si se concede el permiso de audio) o desde los propios archivos; caché en disco para no releer archivos sin cambios.
+- Identificadores estables derivados del documentId SAF (SHA-256), usados en favoritos, historial, cola y última reproducción.
+- Favoritos con pantalla propia, botón en listas y en el reproductor completo.
+- Historial con fecha, sin duplicados, reproducible y limpiable.
+- Cola editable y sincronizada con Media3: reproducir a continuación, añadir, quitar, reordenar arrastrando, saltar a una canción y limpiar.
+- Temporizador de apagado en el reproductor y en Ajustes, que sigue activo en segundo plano.
+- Restauración de la última canción, cola y posición (según la preferencia) al abrir la aplicación.
+- Reproducción en segundo plano con MediaSession y notificación.
+
+## Compilar
+
+Requiere JDK 17 y Android SDK 35.
+
+    ./gradlew testDebugUnitTest
+    ./gradlew assembleDebug
+
+El APK queda en `app/build/outputs/apk/debug/`. El workflow `.github/workflows/android.yml` ejecuta las pruebas, genera el APK debug y lo publica como artefacto.
+
+## Limitaciones conocidas
+
+- Las carátulas solo se muestran para canciones indexadas por MediaStore y con el permiso de audio concedido; no se leen carátulas incrustadas.
+- La reordenación de la cola mediante arrastre solo mueve dentro de la zona visible.
+- Los favoritos e historial de versiones anteriores no se migran, porque usaban identificadores basados en hashCode().
+- No hay reanudación desde el botón multimedia con la aplicación cerrada.

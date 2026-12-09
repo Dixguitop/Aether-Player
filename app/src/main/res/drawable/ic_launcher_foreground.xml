@@ -7,7 +7,6 @@
     <group
         android:translateX="18"
         android:translateY="18">
-        <!-- Onda estilizada -->
         <path
             android:fillColor="#7C4DFF"
             android:pathData="M12,36 L20,24 L28,48 L36,12 L44,48 L52,24 L60,36"
