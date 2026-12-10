@@ -1,9 +1,8 @@
 # AETHER_PROGRESS.md
 
 ## Fase actual
-Fase 5 — Infraestructura de verificación (CI). **Estado: entregada; no cambia código de la app.**
-Entregadas antes, todas SIN compilar: Fase 1 (auditoría), 2 (backup DataStore, P3), 3 (reanudación por botón multimedia), 4 (reescaneo automático 4a).
-Decisión: no se apila más código de funciones hasta tener un resultado de compilación real.
+Fase 6 — Varias carpetas de música con migración de la carpeta única. **Estado: implementada; compilación y pruebas de esta fase NO verificadas.**
+Verificado por Diego (reportado, en GitHub Actions): el ZIP de la Fase 5 (que incluye las fases 1–4a) compila sin errores. No se detalló el resultado de las pruebas unitarias ni hay pruebas en dispositivo de las fases 3 y 4a.
 
 ## Fases completadas
 Ninguna declarada como completada con compilación verificada. La Fase 1 se entrega como línea base documentada.
@@ -16,6 +15,24 @@ Según lectura del código (no ejecutadas aquí):
 - Favoritos, historial (200 máx., sin duplicados), búsqueda, álbumes, artistas, temporizador de apagado.
 - Restauración de última canción/cola/posición; ajustes (tema, acento, orden, recordar posición); onboarding.
 - 5 pruebas unitarias; workflow de GitHub Actions (tests + APK debug).
+
+## Archivos modificados en la Fase 6
+Nuevos: `util/FolderList.kt` (lógica pura: migración, añadir, quitar), `test/.../FolderListTest.kt` (5 casos).
+Modificados:
+- `data/preferences/UserPreferences.kt`: `AppSettings.musicFolderUri` → `musicFolderUris: List<String>`; nueva clave `music_folder_uris` (conjunto); la clave antigua `music_folder_uri` se lee como migración y se borra en la primera escritura; `addMusicFolder`/`removeMusicFolder` atómicos; `completeOnboarding` escribe una sola carpeta.
+- `data/media/TrackMetadata.kt`: `CachedTrack` incluye `treeUri`.
+- `data/media/LibraryCache.kt` (reescrito): versión 2 con `treeUri` por pista; lee la versión 1 asignando su carpeta única (sin releer metadatos al actualizar).
+- `data/repository/MusicRepository.kt` (reescrito): escanea varias carpetas, deduplica por `documentId` (gana la primera), reutiliza caché por fecha+tamaño, `LibraryState.folderUris` y `unavailableFolders`; si todas las carpetas pierden permiso → PERMISSION_LOST; si algunas fallan, la biblioteca sigue con el resto; `cachedSongs(folderUris)`; `releaseAccessExcept(Set<Uri>)`.
+- `ui/viewmodel/MainViewModel.kt`: `onFolderPicked` AÑADE carpeta (antes reemplazaba); nuevo `removeFolder`.
+- `ui/screens/settings/SettingsScreen.kt`: lista de carpetas con botón quitar, aviso "Sin acceso o no disponible", botón "Añadir carpeta", diálogo de confirmación.
+- `ui/components/LibraryGate.kt`, `player/PlaybackCoordinator.kt`, `player/ResumptionProvider.kt`, `AetherApp.kt`: adaptados a lista de carpetas.
+- `res/values/strings.xml`: textos en plural/“Añadir carpeta” y 7 cadenas nuevas.
+Decisiones y riesgos:
+- La poda de la cola guardada ahora solo ocurre si NINGUNA carpeta está no disponible (evita perder la cola si una SD está desmontada).
+- Efecto de comportamiento: los botones "Cambiar carpeta" de las pantallas vacías pasan a "Añadir carpeta".
+- El asistente inicial sigue eligiendo una sola carpeta (más se añaden luego en Ajustes).
+- Quitar una carpeta libera su permiso SAF; las canciones de esa carpeta desaparecen de la biblioteca y favoritos/historial las ignoran (se conservan los IDs).
+- NO probado: migración desde instalación previa con carpeta única, dos carpetas anidadas, quitar la última carpeta, SD extraíble.
 
 ## Archivos modificados en la Fase 5
 - `.github/workflows/android.yml` (reescrito): guarda el log de pruebas y de compilación (`build-logs`, artefacto siempre), ejecuta la compilación aunque fallen las pruebas, y escribe en el resumen del run los errores de Kotlin (`e: ...`), tests fallidos y `BUILD SUCCESSFUL/FAILED`.
@@ -76,8 +93,8 @@ Solo documentación nueva: `AETHER_PROGRESS.md`, `AETHER_ARCHITECTURE.md`, `AETH
 
 ## Hoja de ruta (renumerada tras la Fase 5)
 - Fases 1–5: hechas (ver arriba), ninguna con compilación verificada.
-- Fase 6 (condicional a build verde): corregir lo que falle al compilar/probar; ampliar pruebas; verificar en dispositivo reanudación (F3) y reescaneo (F4a).
-- Fase 7 (crítica): varias carpetas + migración de `music_folder_uri` a conjunto (antes 4b; 12 archivos afectados).
+- Fase 6: varias carpetas (HECHA, sin compilar). La fase correctiva prevista no fue necesaria: el build de la Fase 5 salió verde.
+- Fase 7 (crítica): verificación en dispositivo de F3/F4a/F6, ampliar pruebas (coordinador, caché) y P4 (doble ordenación), según resultados.
 - Fase 8 (alta): listas de reproducción persistentes y cola mejorada.
 - Fase 9 (alta): temas, idiomas y personalización visual.
 - Fase 10 (alta): marcadores musicales y letras sincronizadas (.lrc).
@@ -86,6 +103,6 @@ Solo documentación nueva: `AETHER_PROGRESS.md`, `AETHER_ARCHITECTURE.md`, `AETH
 Cada fase se entrega como `AetherPlayer_Phase_NN.zip`.
 
 ## Próximos pasos exactos
-1. Diego: subir `AetherPlayer_Phase_05.zip` (descomprimido) a GitHub y lanzar el workflow "Build Android APK" (pestaña Actions → Run workflow).
-2. Abrir el run → "Summary": copiar el bloque "Resultado de compilación y pruebas" (o descargar el artefacto `build-logs`) y enviármelo.
-3. Con ese resultado: si falla, Fase 6 = corregir; si pasa, instalar el APK y probar F3/F4a, luego Fase 7.
+1. Diego: compilar `AetherPlayer_Phase_06.zip` con el workflow y confirmar (o enviar el Summary si falla).
+2. Si compila: instalar el APK y probar en el teléfono, en este orden: (a) actualizar sobre una instalación previa con carpeta única → la biblioteca debe aparecer sin pedir carpeta; (b) Ajustes → Añadir carpeta → quitar una; (c) cerrar la app, pausar y pulsar botón de auriculares (F3); (d) añadir un MP3 y volver a la app tras 2 min (F4a).
+3. Con esos resultados: Fase 7 (correcciones y pruebas) o Fase 8 (listas de reproducción).

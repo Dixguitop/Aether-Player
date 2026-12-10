@@ -2,6 +2,7 @@ package com.aetherplayer.music.data.preferences
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -10,6 +11,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.aetherplayer.music.util.FolderList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -25,7 +27,7 @@ enum class AccentColor { PURPLE, TEAL, BLUE, PINK, ORANGE, GREEN }
 data class AppSettings(
     val isLoaded: Boolean = false,
     val onboardingCompleted: Boolean = false,
-    val musicFolderUri: String? = null,
+    val musicFolderUris: List<String> = emptyList(),
     val themeMode: ThemeMode = ThemeMode.DARK,
     val accentColor: AccentColor = AccentColor.PURPLE,
     val sortOrder: SortOrder = SortOrder.TITLE,
@@ -42,6 +44,7 @@ class UserPreferencesRepository(private val context: Context) {
     private object Keys {
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val MUSIC_FOLDER_URI = stringPreferencesKey("music_folder_uri")
+        val MUSIC_FOLDER_URIS = stringSetPreferencesKey("music_folder_uris")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val ACCENT_COLOR = stringPreferencesKey("accent_color")
         val SORT_ORDER = stringPreferencesKey("sort_order")
@@ -60,7 +63,7 @@ class UserPreferencesRepository(private val context: Context) {
         AppSettings(
             isLoaded = true,
             onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
-            musicFolderUri = prefs[Keys.MUSIC_FOLDER_URI],
+            musicFolderUris = FolderList.fromPrefs(prefs[Keys.MUSIC_FOLDER_URIS], prefs[Keys.MUSIC_FOLDER_URI]),
             themeMode = prefs[Keys.THEME_MODE].toEnum(ThemeMode.DARK),
             accentColor = prefs[Keys.ACCENT_COLOR].toEnum(AccentColor.PURPLE),
             sortOrder = prefs[Keys.SORT_ORDER].toEnum(SortOrder.TITLE),
@@ -82,17 +85,31 @@ class UserPreferencesRepository(private val context: Context) {
 
     suspend fun completeOnboarding(folderUri: String?, themeMode: ThemeMode, accentColor: AccentColor) {
         context.dataStore.edit { prefs ->
-            if (folderUri != null) prefs[Keys.MUSIC_FOLDER_URI] = folderUri else prefs.remove(Keys.MUSIC_FOLDER_URI)
+            prefs.writeFolders(listOfNotNull(folderUri))
             prefs[Keys.THEME_MODE] = themeMode.name
             prefs[Keys.ACCENT_COLOR] = accentColor.name
             prefs[Keys.ONBOARDING_COMPLETED] = true
         }
     }
 
-    suspend fun setMusicFolderUri(uri: String?) {
+    suspend fun addMusicFolder(uri: String) {
         context.dataStore.edit { prefs ->
-            if (uri != null) prefs[Keys.MUSIC_FOLDER_URI] = uri else prefs.remove(Keys.MUSIC_FOLDER_URI)
+            val current = FolderList.fromPrefs(prefs[Keys.MUSIC_FOLDER_URIS], prefs[Keys.MUSIC_FOLDER_URI])
+            prefs.writeFolders(FolderList.add(current, uri))
         }
+    }
+
+    suspend fun removeMusicFolder(uri: String) {
+        context.dataStore.edit { prefs ->
+            val current = FolderList.fromPrefs(prefs[Keys.MUSIC_FOLDER_URIS], prefs[Keys.MUSIC_FOLDER_URI])
+            prefs.writeFolders(FolderList.remove(current, uri))
+        }
+    }
+
+    // Siempre elimina la clave antigua de carpeta única: la migración ocurre en la primera escritura.
+    private fun MutablePreferences.writeFolders(folders: List<String>) {
+        if (folders.isEmpty()) remove(Keys.MUSIC_FOLDER_URIS) else this[Keys.MUSIC_FOLDER_URIS] = folders.toSet()
+        remove(Keys.MUSIC_FOLDER_URI)
     }
 
     suspend fun setThemeMode(mode: ThemeMode) {

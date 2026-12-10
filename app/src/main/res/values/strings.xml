@@ -45,16 +45,16 @@
     <string name="nav_queue">Cola</string>
 
     <string name="library_empty_title">No se encontraron canciones</string>
-    <string name="library_empty_subtitle">No hay archivos de audio en la carpeta seleccionada</string>
+    <string name="library_empty_subtitle">No hay archivos de audio en las carpetas seleccionadas</string>
     <string name="library_no_folder_title">Elige una carpeta de música</string>
-    <string name="library_no_folder_subtitle">Aether solo muestra las canciones de la carpeta que selecciones</string>
+    <string name="library_no_folder_subtitle">Aether solo muestra las canciones de las carpetas que selecciones</string>
     <string name="library_permission_lost_title">Se perdió el acceso a la carpeta</string>
     <string name="library_permission_lost_subtitle">Vuelve a seleccionar la carpeta para restaurar el acceso</string>
     <string name="library_error_title">No se pudo leer la biblioteca</string>
     <string name="library_error_subtitle">Comprueba que la carpeta está disponible e inténtalo de nuevo</string>
-    <string name="library_empty_path">Carpeta: %1$s</string>
+    <string name="library_empty_path">Carpetas: %1$s</string>
     <string name="library_scan">Volver a escanear</string>
-    <string name="library_change_folder">Cambiar carpeta</string>
+    <string name="library_change_folder">Añadir carpeta</string>
     <string name="library_pick_folder">Seleccionar carpeta</string>
     <string name="library_songs_count">%1$d canciones</string>
     <string name="library_album_summary">%1$s • %2$d</string>
@@ -118,8 +118,15 @@
     <string name="settings_theme_dark">Oscuro</string>
     <string name="settings_accent">Color de acento</string>
     <string name="settings_library">Biblioteca</string>
-    <string name="settings_folder">Carpeta musical</string>
+    <string name="settings_folder">Carpeta de música</string>
     <string name="settings_folder_none">No seleccionada</string>
+    <string name="settings_folder_add">Añadir carpeta</string>
+    <string name="settings_folder_add_hint">Incluir otra carpeta en la biblioteca</string>
+    <string name="settings_folder_unavailable">Sin acceso o no disponible</string>
+    <string name="settings_folder_remove_title">Quitar carpeta</string>
+    <string name="settings_folder_remove_confirm">¿Quitar «%1$s» de la biblioteca? Los archivos no se borran.</string>
+    <string name="settings_folder_remove_yes">Quitar</string>
+    <string name="settings_folder_remove_no">Cancelar</string>
     <string name="settings_rescan">Volver a escanear biblioteca</string>
     <string name="settings_rescan_hint">Actualizar lista de canciones</string>
     <string name="settings_sort">Ordenación predeterminada</string>

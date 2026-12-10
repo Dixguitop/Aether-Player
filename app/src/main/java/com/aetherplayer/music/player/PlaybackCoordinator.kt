@@ -95,9 +95,11 @@ class PlaybackCoordinator(
 
     private suspend fun pruneQueue() {
         combine(library.state, player.connected) { state, connected -> state to connected }
-            .filter { (state, connected) -> connected && state.isSettled && state.status.confirmsContents() }
+            .filter { (state, connected) ->
+                connected && state.isSettled && state.status.confirmsContents() && state.unavailableFolders.isEmpty()
+            }
             .map { (state, _) -> state }
-            .distinctUntilChanged { old, new -> old.songs === new.songs && old.folderUri == new.folderUri }
+            .distinctUntilChanged { old, new -> old.songs === new.songs && old.folderUris == new.folderUris }
             .collect { state -> pruneTo(state) }
     }
 

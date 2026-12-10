@@ -56,7 +56,7 @@ fun LibraryGate(
             modifier = modifier,
             title = stringResource(R.string.library_empty_title),
             subtitle = stringResource(R.string.library_empty_subtitle),
-            detail = folderDetail(state.folderUri),
+            detail = folderDetail(state.folderUris),
             primaryActionLabel = stringResource(R.string.library_scan),
             onPrimaryAction = onRescan,
             secondaryActionLabel = stringResource(R.string.library_change_folder),
@@ -70,10 +70,11 @@ fun LibraryGate(
 }
 
 @Composable
-fun folderDetail(folderUri: String?): String? {
-    if (folderUri == null) return null
-    val label = folderLabel(folderUri)
-    return stringResource(R.string.library_empty_path, label)
+fun folderDetail(folderUris: List<String>): String? {
+    if (folderUris.isEmpty()) return null
+    val labels = ArrayList<String>(folderUris.size)
+    for (uri in folderUris) labels.add(folderLabel(uri))
+    return stringResource(R.string.library_empty_path, labels.joinToString(", "))
 }
 
 @Composable

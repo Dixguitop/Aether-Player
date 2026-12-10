@@ -23,9 +23,10 @@ class ResumptionProvider(
         val settings = preferences.settings.first()
         val last = preferences.lastPlayback.first()
         val lastId = last.songId ?: return null
-        val folder = settings.musicFolderUri ?: return null
+        val folders = settings.musicFolderUris
+        if (folders.isEmpty()) return null
 
-        val songs = library.cachedSongs(folder)
+        val songs = library.cachedSongs(folders)
         if (songs.isEmpty()) return null
         val savedIds = withContext(Dispatchers.IO) { queueStore.read() }
         val plan = QueuePlan.build(

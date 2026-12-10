@@ -45,6 +45,8 @@ fun SettingsScreen(
     var showThemeDialog by remember { mutableStateOf(false) }
     var showAccentDialog by remember { mutableStateOf(false) }
     var showSortDialog by remember { mutableStateOf(false) }
+    var folderToRemove by remember { mutableStateOf<String?>(null) }
+    val libraryState by viewModel.libraryState.collectAsStateWithLifecycle()
 
     val pickFolder = rememberFolderPicker { viewModel.onFolderPicked(it) }
 
@@ -77,9 +79,27 @@ fun SettingsScreen(
             }
 
             SettingsSection(title = stringResource(R.string.settings_library)) {
+                if (preferences.musicFolderUris.isEmpty()) {
+                    SettingsItem(
+                        title = stringResource(R.string.settings_folder),
+                        subtitle = stringResource(R.string.settings_folder_none)
+                    )
+                } else {
+                    for (folder in preferences.musicFolderUris) {
+                        FolderRow(
+                            label = folderLabel(folder),
+                            subtitle = if (folder in libraryState.unavailableFolders) {
+                                stringResource(R.string.settings_folder_unavailable)
+                            } else {
+                                stringResource(R.string.settings_folder)
+                            },
+                            onRemove = { folderToRemove = folder }
+                        )
+                    }
+                }
                 SettingsItem(
-                    title = stringResource(R.string.settings_folder),
-                    subtitle = if (preferences.musicFolderUri == null) stringResource(R.string.settings_folder_none) else folderLabel(preferences.musicFolderUri),
+                    title = stringResource(R.string.settings_folder_add),
+                    subtitle = stringResource(R.string.settings_folder_add_hint),
                     onClick = { pickFolder(null) }
                 )
                 SettingsItem(
@@ -132,6 +152,25 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(32.dp))
         }
+    }
+
+    folderToRemove?.let { folder ->
+        AlertDialog(
+            onDismissRequest = { folderToRemove = null },
+            title = { Text(stringResource(R.string.settings_folder_remove_title)) },
+            text = { Text(stringResource(R.string.settings_folder_remove_confirm, folderLabel(folder))) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.removeFolder(folder)
+                    folderToRemove = null
+                }) { Text(stringResource(R.string.settings_folder_remove_yes)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { folderToRemove = null }) {
+                    Text(stringResource(R.string.settings_folder_remove_no))
+                }
+            }
+        )
     }
 
     if (showSleepDialog) {
@@ -292,6 +331,35 @@ fun SettingsScreen(
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun FolderRow(
+    label: String,
+    subtitle: String,
+    onRemove: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        IconButton(onClick = onRemove) {
+            Icon(
+                Icons.Default.Close,
+                contentDescription = stringResource(R.string.settings_folder_remove_title)
+            )
+        }
     }
 }
 

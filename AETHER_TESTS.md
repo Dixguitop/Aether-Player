@@ -48,3 +48,9 @@ Esto NO sustituye a una compilación: no detecta errores de tipos, de sintaxis n
 ## Fase 5
 - Workflow reescrito; YAML válido (parser). NO ejecutado en GitHub.
 - Cómo leer el resultado: Actions → último run → Summary (errores de Kotlin y estado final) y artefactos `build-logs`, `aether-debug-apk`, `unit-test-reports`.
+
+## Fase 6
+- Reportado por Diego: la Fase 5 (fases 1–4a) compila en GitHub sin errores. Detalle de pruebas unitarias no confirmado.
+- Nueva: `FolderListTest.kt` (5 casos, lógica pura). NO EJECUTADA aquí; la ejecutará el workflow.
+- Verificaciones estáticas: llaves/paréntesis balanceados en los 9 archivos tocados, `strings.xml` válido, sin referencias a `musicFolderUri`, `LibraryState.folderUri`, `setMusicFolderUri` ni `releaseAccessExcept(null)`. Todos los usos de `CachedTrack(` pasan `treeUri`.
+- Pruebas manuales pendientes: ver "Próximos pasos exactos" en AETHER_PROGRESS.md (migración, añadir/quitar carpeta, F3, F4a).

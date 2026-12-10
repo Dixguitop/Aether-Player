@@ -152,12 +152,21 @@ class MainViewModel(
     fun onFolderPicked(uri: Uri) {
         library.takeFolderAccess(uri)
         viewModelScope.launch {
-            if (settings.value.musicFolderUri == uri.toString()) {
+            val current = settings.value.musicFolderUris
+            if (uri.toString() in current) {
                 library.requestRescan()
             } else {
-                preferences.setMusicFolderUri(uri.toString())
+                preferences.addMusicFolder(uri.toString())
             }
-            library.releaseAccessExcept(uri)
+            library.releaseAccessExcept((current + uri.toString()).map { Uri.parse(it) }.toSet())
+        }
+    }
+
+    fun removeFolder(folderUri: String) {
+        viewModelScope.launch {
+            preferences.removeMusicFolder(folderUri)
+            val remaining = settings.value.musicFolderUris - folderUri
+            library.releaseAccessExcept(remaining.map { Uri.parse(it) }.toSet())
         }
     }
 
@@ -167,7 +176,7 @@ class MainViewModel(
 
     fun completeOnboarding(folderUri: String?, theme: ThemeMode, accent: AccentColor) {
         viewModelScope.launch {
-            library.releaseAccessExcept(folderUri?.let { Uri.parse(it) })
+            library.releaseAccessExcept(setOfNotNull(folderUri?.let { Uri.parse(it) }))
             preferences.completeOnboarding(folderUri, theme, accent)
         }
     }
@@ -245,7 +254,7 @@ class MainViewModel(
             player.clearAll()
             queueStore.clear()
             library.clearCache()
-            library.releaseAccessExcept(null)
+            library.releaseAccessExcept(emptySet())
             preferences.resetAll()
         }
     }

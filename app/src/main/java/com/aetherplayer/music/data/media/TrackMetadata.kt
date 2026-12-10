@@ -23,5 +23,6 @@ data class ScannedFile(
 
 data class CachedTrack(
     val file: ScannedFile,
-    val metadata: TrackMetadata
+    val metadata: TrackMetadata,
+    val treeUri: String
 )

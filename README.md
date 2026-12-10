@@ -4,7 +4,7 @@ Reproductor de música local para Android (Jetpack Compose, Media3, DataStore). 
 
 ## Funciones
 
-- Biblioteca limitada a la carpeta elegida mediante Storage Access Framework, con permiso persistente, subcarpetas, detección de audio, eliminación de duplicados y recuperación cuando se pierde el permiso.
+- Biblioteca limitada a las carpetas elegidas (varias, añadir/quitar en Ajustes) mediante Storage Access Framework, con permiso persistente, subcarpetas, detección de audio, eliminación de duplicados y recuperación cuando se pierde el permiso.
 - Metadatos desde MediaStore (si se concede el permiso de audio) o desde los propios archivos; caché en disco para no releer archivos sin cambios.
 - Identificadores estables derivados del documentId SAF (SHA-256), usados en favoritos, historial, cola y última reproducción.
 - Favoritos con pantalla propia, botón en listas y en el reproductor completo.

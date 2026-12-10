@@ -53,7 +53,7 @@ class AetherApp : Application() {
             library = musicRepository,
             queueStore = queueStore
         )
-        musicRepository.start(appScope, preferencesRepository.settings.map { it.musicFolderUri })
+        musicRepository.start(appScope, preferencesRepository.settings.map { it.musicFolderUris })
         playbackCoordinator.start()
     }
 }

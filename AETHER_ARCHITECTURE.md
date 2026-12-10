@@ -29,9 +29,9 @@ No hay Room, Hilt ni otros frameworks de DI: el cableado es manual en `AetherApp
 ## Flujos clave
 - **Identidad de canción**: `StableId.forDocument(documentId)` = SHA-256 de `saf:<documentId>` (24 hex). Se usa como `mediaId`
   en Media3 y como clave en favoritos, historial, cola y última reproducción.
-- **Biblioteca**: `MusicRepository.start()` combina el URI de carpeta (DataStore) con las peticiones de rescan; cada cambio
+- **Biblioteca**: `MusicRepository.start()` combina la lista de carpetas SAF (DataStore `music_folder_uris`; migra la clave antigua `music_folder_uri`) con las peticiones de rescan; cada cambio
   cancela el escaneo anterior (`collectLatest`). Publica primero la caché, luego un estado provisional y finalmente el resultado.
-  Estados: UNINITIALIZED, NO_FOLDER, READY, EMPTY, PERMISSION_LOST, ERROR.
+  Cada pista cacheada recuerda su carpeta (`treeUri`); duplicados entre carpetas se resuelven por `documentId`. Carpetas sin permiso o con error se listan en `unavailableFolders` sin tumbar el resto. Estados: UNINITIALIZED, NO_FOLDER, READY, EMPTY, PERMISSION_LOST, ERROR.
 - **Reescaneo automático**: `MainActivity.onStart` → `MusicRepository.rescanIfStale()` (≥2 min desde el último escaneo, sin escaneo en curso, estado READY/EMPTY/ERROR) → `requestRescan()`.
 - **Reproducción**: la UI nunca toca el ExoPlayer; habla con `PlayerController` (MediaController). Si el controlador aún no
   está conectado, `playSongs` deja una acción pendiente que se ejecuta al conectar. El ticker de posición (500 ms) solo corre
