@@ -46,6 +46,7 @@ class MainActivity : ComponentActivity() {
         val player = (application as AetherApp).playerController
         player.connect()
         player.setPositionTracking(true)
+        (application as AetherApp).musicRepository.rescanIfStale()
     }
 
     override fun onStop() {

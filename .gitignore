@@ -12,3 +12,4 @@
 *.aab
 app/release/
 *.log
+build-logs/

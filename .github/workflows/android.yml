@@ -40,10 +40,39 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --stacktrace
+        shell: bash
+        run: |
+          mkdir -p build-logs
+          ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee build-logs/tests.log
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p build-logs
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee build-logs/assemble.log
+
+      - name: Summarize errors
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Resultado de compilación y pruebas"
+            echo
+            echo "Errores y fallos detectados (primeras 80 líneas):"
+            echo '```'
+            grep -h -E '^e: |^w: .*(Deprecat)|FAILED|error:|BUILD (SUCCESSFUL|FAILED)' build-logs/*.log 2>/dev/null | head -80 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: build-logs/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

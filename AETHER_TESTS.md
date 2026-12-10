@@ -1,0 +1,50 @@
+# AETHER_TESTS.md
+
+Regla: aquí solo se marca como "ejecutada" una prueba que realmente se ejecutó. Entorno de la Fase 1: sin Android SDK,
+sin acceso a red y sin `kotlinc`/Gradle con dependencias, por lo que **no se pudo compilar ni ejecutar ninguna prueba**.
+
+## Pruebas existentes (código, `app/src/test/java/com/aetherplayer/music/`)
+| Archivo | Cubre | Estado en Fase 1 |
+|---|---|---|
+| StableIdTest.kt | `StableId.forDocument` | NO EJECUTADA |
+| FormatTest.kt | `TimeFormat` | NO EJECUTADA |
+| HistoryCodecTest.kt | `HistoryCodec` encode/decode/record | NO EJECUTADA |
+| QueueDragTest.kt | `QueueDrag` | NO EJECUTADA |
+| MediaKeysTest.kt | `MediaKeys` | NO EJECUTADA |
+
+Comando para ejecutarlas: `./gradlew testDebugUnitTest` (también las ejecuta el workflow `.github/workflows/android.yml`).
+
+## Verificaciones estáticas realizadas en la Fase 1 (script sobre los fuentes)
+| Verificación | Resultado |
+|---|---|
+| Todas las `R.string.*` usadas en Kotlin existen en `strings.xml` (141 referencias) | OK, 0 faltantes |
+| Clases del manifiesto (`AetherApp`, `MainActivity`, `AetherMediaService`) existen | OK |
+| Recursos del manifiesto (backup_rules, data_extraction_rules, mipmaps) existen | OK |
+| Imports de símbolos del proyecto resuelven a declaraciones | OK (las 10 alertas del script eran funciones de extensión y `BuildConfig`, confirmadas a mano) |
+| `gradle-wrapper.jar` íntegro (`unzip -t`) | OK |
+| `gradlew` ejecutable dentro del ZIP | Se fija el bit de ejecución al empaquetar |
+
+Esto NO sustituye a una compilación: no detecta errores de tipos, de sintaxis ni de dependencias.
+
+## Cobertura pendiente (candidata a fases siguientes)
+- Sin pruebas para `PlaybackCoordinator`, `PlayerController`, `MusicRepository`, `LibraryCache`, `DocumentTreeScanner`, `LibraryQueries`, `SleepTimer`.
+- Sin pruebas instrumentadas (no hay `androidTest`).
+- Verificación manual en dispositivo pendiente: reproducción en segundo plano, restauración de cola, pérdida de permiso SAF.
+
+## Fase 2
+- Los 2 XML de backup son XML bien formados (verificado con parser). No se pueden validar contra aapt2/Lint aquí. Restauración real: NO probada.
+- Pruebas unitarias y compilación: siguen NO EJECUTADAS (mismo motivo que la Fase 1).
+
+## Fase 3
+- Nueva: `QueuePlanTest.kt` (5 casos, lógica pura). NO EJECUTADA.
+- Reanudación por botón multimedia: probar en dispositivo → cerrar la app (deslizar), pausar, pulsar botón de auriculares/Bluetooth; esperado: arranca la última canción en su posición. NO PROBADA.
+- Pasos de comprobación pendientes: `./gradlew testDebugUnitTest`, `./gradlew assembleDebug`, `adb logcat -s AetherMediaService PlayerController`.
+- Revisión estática de la fase: sin referencias colgantes a `toMediaItem`; el flujo de `restoreLastPlayback` conserva la semántica original.
+
+## Fase 4a
+- Sin pruebas unitarias nuevas (depende de `SystemClock`/ContentResolver). Comprobación manual pendiente: añadir un MP3 a la carpeta con la app en segundo plano ≥2 min, volver a la app; esperado: aparece sin pulsar Escanear. NO PROBADA.
+- Compilación y pruebas existentes: siguen NO EJECUTADAS.
+
+## Fase 5
+- Workflow reescrito; YAML válido (parser). NO ejecutado en GitHub.
+- Cómo leer el resultado: Actions → último run → Summary (errores de Kotlin y estado final) y artefactos `build-logs`, `aether-debug-apk`, `unit-test-reports`.

@@ -6,8 +6,6 @@ import android.net.Uri
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.media3.common.C
-import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
@@ -126,7 +124,7 @@ class PlayerController(
     fun playSongs(songs: List<Song>, startIndex: Int = 0, startPositionMs: Long = 0L, play: Boolean = true) {
         if (songs.isEmpty()) return
         val action: (MediaController) -> Unit = { c ->
-            c.setMediaItems(songs.map { toMediaItem(it) }, startIndex.coerceIn(songs.indices), startPositionMs.coerceAtLeast(0L))
+            c.setMediaItems(songs.map(MediaItemFactory::from), startIndex.coerceIn(songs.indices), startPositionMs.coerceAtLeast(0L))
             c.prepare()
             if (play) c.play() else c.pause()
         }
@@ -182,7 +180,7 @@ class PlayerController(
             playSongs(listOf(song))
             return
         }
-        c.addMediaItem(c.currentMediaItemIndex + 1, toMediaItem(song))
+        c.addMediaItem(c.currentMediaItemIndex + 1, MediaItemFactory.from(song))
     }
 
     fun addToQueue(song: Song) {
@@ -191,7 +189,7 @@ class PlayerController(
             playSongs(listOf(song))
             return
         }
-        c.addMediaItem(toMediaItem(song))
+        c.addMediaItem(MediaItemFactory.from(song))
     }
 
     fun removeFromQueue(index: Int) {
@@ -318,19 +316,6 @@ class PlayerController(
             }
         }
     }
-
-    private fun toMediaItem(song: Song): MediaItem = MediaItem.Builder()
-        .setMediaId(song.id)
-        .setUri(song.uri)
-        .setMediaMetadata(
-            MediaMetadata.Builder()
-                .setTitle(song.displayTitle)
-                .setArtist(song.displayArtist)
-                .setAlbumTitle(song.displayAlbum)
-                .setArtworkUri(song.albumArtUri)
-                .build()
-        )
-        .build()
 
     private companion object {
         const val TAG = "PlayerController"

@@ -10,9 +10,10 @@ Reproductor de música local para Android (Jetpack Compose, Media3, DataStore). 
 - Favoritos con pantalla propia, botón en listas y en el reproductor completo.
 - Historial con fecha, sin duplicados, reproducible y limpiable.
 - Cola editable y sincronizada con Media3: reproducir a continuación, añadir, quitar, reordenar arrastrando, saltar a una canción y limpiar.
+- La biblioteca se actualiza sola al volver a la app si pasaron más de 2 minutos desde el último escaneo.
 - Temporizador de apagado en el reproductor y en Ajustes, que sigue activo en segundo plano.
 - Restauración de la última canción, cola y posición (según la preferencia) al abrir la aplicación.
-- Reproducción en segundo plano con MediaSession y notificación.
+- Reproducción en segundo plano con MediaSession y notificación; reanudación de la última cola desde el botón multimedia con la app cerrada (`onPlaybackResumption`).
 
 ## Compilar
 
@@ -28,4 +29,4 @@ El APK queda en `app/build/outputs/apk/debug/`. El workflow `.github/workflows/a
 - Las carátulas solo se muestran para canciones indexadas por MediaStore y con el permiso de audio concedido; no se leen carátulas incrustadas.
 - La reordenación de la cola mediante arrastre solo mueve dentro de la zona visible.
 - Los favoritos e historial de versiones anteriores no se migran, porque usaban identificadores basados en hashCode().
-- No hay reanudación desde el botón multimedia con la aplicación cerrada.
+- La reanudación desde el botón multimedia con la app cerrada usa la caché de biblioteca en disco; si no hay caché, carpeta o permiso, no reanuda. Sin verificar en dispositivo.

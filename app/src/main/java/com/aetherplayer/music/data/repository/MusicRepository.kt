@@ -3,6 +3,7 @@ package com.aetherplayer.music.data.repository
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.util.Log
 import com.aetherplayer.music.data.media.CachedTrack
@@ -59,6 +60,9 @@ class MusicRepository(private val context: Context) {
 
     private val rescanRequests = MutableStateFlow(0)
 
+    @Volatile
+    private var lastScanFinishedAt = -STALE_AFTER_MS
+
     fun start(scope: CoroutineScope, folderUris: Flow<String?>) {
         scope.launch {
             combine(folderUris.distinctUntilChanged(), rescanRequests) { folder, request -> folder to request }
@@ -68,6 +72,20 @@ class MusicRepository(private val context: Context) {
 
     fun requestRescan() {
         rescanRequests.value += 1
+    }
+
+    /**
+     * Relee la carpeta al volver a primer plano si el último escaneo terminó hace tiempo.
+     * El escaneo es incremental: solo se releen los metadatos de archivos nuevos o modificados.
+     */
+    fun rescanIfStale() {
+        val current = _state.value
+        val canScan = current.status == LibraryStatus.READY ||
+            current.status == LibraryStatus.EMPTY ||
+            current.status == LibraryStatus.ERROR
+        if (!canScan || current.isScanning) return
+        if (SystemClock.elapsedRealtime() - lastScanFinishedAt < STALE_AFTER_MS) return
+        requestRescan()
     }
 
     fun takeFolderAccess(uri: Uri): Boolean = try {
@@ -107,6 +125,15 @@ class MusicRepository(private val context: Context) {
         } catch (e: Exception) {
             false
         }
+    }
+
+    suspend fun cachedSongs(folderUri: String): List<Song> = withContext(Dispatchers.IO) {
+        val treeUri = Uri.parse(folderUri)
+        if (!hasPersistedRead(treeUri)) return@withContext emptyList()
+        cache.read(folderUri).values
+            .map { toSong(treeUri, it.file, it.metadata) }
+            .distinctBy { it.id }
+            .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.displayTitle })
     }
 
     suspend fun clearCache() = withContext(Dispatchers.IO) { cache.clear() }
@@ -158,6 +185,7 @@ class MusicRepository(private val context: Context) {
             }
 
             publish(folder, treeUri, tracks, scanning = false)
+            lastScanFinishedAt = SystemClock.elapsedRealtime()
             if (pending.isNotEmpty() || tracks.size != cached.size) cache.write(folder, tracks)
         } catch (e: SecurityException) {
             Log.e(TAG, "Permiso perdido sobre la carpeta", e)
@@ -225,5 +253,6 @@ class MusicRepository(private val context: Context) {
     private companion object {
         const val TAG = "MusicRepository"
         const val METADATA_PARALLELISM = 4
+        const val STALE_AFTER_MS = 120_000L
     }
 }

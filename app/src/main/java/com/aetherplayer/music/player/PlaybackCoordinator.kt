@@ -6,6 +6,7 @@ import com.aetherplayer.music.data.repository.LibraryQueries
 import com.aetherplayer.music.data.repository.LibraryState
 import com.aetherplayer.music.data.repository.LibraryStatus
 import com.aetherplayer.music.data.repository.MusicRepository
+import com.aetherplayer.music.util.QueuePlan
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -80,6 +81,8 @@ class PlaybackCoordinator(
     }
 
     private suspend fun persistQueue() {
+        // Sin controlador conectado la cola publicada está vacía y borraría la cola guardada.
+        player.connected.first { it }
         player.playbackState
             .map { it.queue }
             .distinctUntilChanged { old, new -> old === new }
@@ -112,17 +115,20 @@ class PlaybackCoordinator(
         val state = library.state.first { it.status != LibraryStatus.UNINITIALIZED }
         if (state.status != LibraryStatus.READY) return
 
-        val byId = state.songs.associateBy { it.id }
-        val savedQueue = withContext(Dispatchers.IO) { queueStore.read() }.mapNotNull { byId[it] }
-        val queue = savedQueue.ifEmpty { LibraryQueries.sort(state.songs, settings.sortOrder) }
-        val index = queue.indexOfFirst { it.id == lastId }
-        if (index < 0 || !library.isAccessible(queue[index])) {
+        val savedIds = withContext(Dispatchers.IO) { queueStore.read() }
+        val plan = QueuePlan.build(
+            items = state.songs,
+            idOf = { it.id },
+            savedIds = savedIds,
+            lastId = lastId
+        ) { LibraryQueries.sort(it, settings.sortOrder) }
+        if (plan == null || !library.isAccessible(plan.items[plan.index])) {
             preferences.clearLastPlayback()
             return
         }
         if (player.hasQueue()) return
         val position = if (settings.rememberPosition) last.positionMs else 0L
-        player.playSongs(queue, index, position, play = false)
+        player.playSongs(plan.items, plan.index, position, play = false)
     }
 
     private fun LibraryStatus.confirmsContents(): Boolean =

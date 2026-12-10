@@ -6,6 +6,7 @@ import com.aetherplayer.music.data.preferences.UserPreferencesRepository
 import com.aetherplayer.music.data.repository.MusicRepository
 import com.aetherplayer.music.player.PlaybackCoordinator
 import com.aetherplayer.music.player.PlayerController
+import com.aetherplayer.music.player.ResumptionProvider
 import com.aetherplayer.music.player.SleepTimer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +35,9 @@ class AetherApp : Application() {
     lateinit var playbackCoordinator: PlaybackCoordinator
         private set
 
+    lateinit var resumptionProvider: ResumptionProvider
+        private set
+
     override fun onCreate() {
         super.onCreate()
         preferencesRepository = UserPreferencesRepository(this)
@@ -41,6 +45,7 @@ class AetherApp : Application() {
         queueStore = QueueStore(this)
         playerController = PlayerController(this, appScope)
         sleepTimer = SleepTimer(appScope) { playerController.pause() }
+        resumptionProvider = ResumptionProvider(preferencesRepository, musicRepository, queueStore)
         playbackCoordinator = PlaybackCoordinator(
             scope = appScope,
             player = playerController,
