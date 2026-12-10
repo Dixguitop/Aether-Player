@@ -33,6 +33,7 @@ No hay Room, Hilt ni otros frameworks de DI: el cableado es manual en `AetherApp
 - **Biblioteca**: `MusicRepository.start()` combina la lista de carpetas SAF (DataStore `music_folder_uris`; migra la clave antigua `music_folder_uri`) con las peticiones de rescan; cada cambio
   cancela el escaneo anterior (`collectLatest`). Publica primero la caché, luego un estado provisional y finalmente el resultado.
   Cada pista cacheada recuerda su carpeta (`treeUri`); duplicados entre carpetas se resuelven por `documentId`. Carpetas sin permiso o con error se listan en `unavailableFolders` sin tumbar el resto. Estados: UNINITIALIZED, NO_FOLDER, READY, EMPTY, PERMISSION_LOST, ERROR.
+- **Idiomas**: `values/` (español, por defecto) y `values-en/`; `locales_config.xml` habilita el idioma por app en Android 13+. `UnknownLabels` (cargado en `AetherApp`) aporta los textos de artista/álbum desconocido al modelo sin que `Song` dependa de `Context`.
 - **Listas de reproducción**: guardan IDs estables; `MainViewModel.playlistViews` las combina con la biblioteca (canciones no disponibles se omiten sin borrarse). El menú "Añadir a lista" de cualquier canción llega por `LocalAddToPlaylist`, proporcionado por `AetherNavGraph`, que aloja el diálogo.
 - **Reescaneo automático**: `MainActivity.onStart` → `MusicRepository.rescanIfStale()` (≥2 min desde el último escaneo, sin escaneo en curso, estado READY/EMPTY/ERROR) → `requestRescan()`.
 - **Reproducción**: la UI nunca toca el ExoPlayer; habla con `PlayerController` (MediaController). Si el controlador aún no

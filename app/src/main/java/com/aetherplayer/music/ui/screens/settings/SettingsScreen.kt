@@ -1,5 +1,12 @@
 package com.aetherplayer.music.ui.screens.settings
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,6 +21,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -76,6 +84,14 @@ fun SettingsScreen(
                     subtitle = stringResource(preferences.accentColor.labelRes()),
                     onClick = { showAccentDialog = true }
                 )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val context = LocalContext.current
+                    SettingsItem(
+                        title = stringResource(R.string.settings_language),
+                        subtitle = stringResource(R.string.settings_language_hint),
+                        onClick = { openAppLanguageSettings(context) }
+                    )
+                }
             }
 
             SettingsSection(title = stringResource(R.string.settings_library)) {
@@ -331,6 +347,19 @@ fun SettingsScreen(
                 }
             }
         )
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+private fun openAppLanguageSettings(context: Context) {
+    val intent = Intent(
+        android.provider.Settings.ACTION_APP_LOCALE_SETTINGS,
+        Uri.fromParts("package", context.packageName, null)
+    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+        context.startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        Log.w("SettingsScreen", "Este dispositivo no tiene ajustes de idioma por app", e)
     }
 }
 

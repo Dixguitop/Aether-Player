@@ -116,6 +116,8 @@
     <string name="settings_theme_system">Sistema</string>
     <string name="settings_theme_light">Claro</string>
     <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_hint">Elegir el idioma de la app (ajustes del sistema)</string>
     <string name="settings_accent">Color de acento</string>
     <string name="settings_library">Biblioteca</string>
     <string name="settings_folder">Carpeta de música</string>

@@ -66,3 +66,8 @@ Esto NO sustituye a una compilación: no detecta errores de tipos, de sintaxis n
 - Verificaciones estáticas: llaves/paréntesis balanceados en los 12 archivos tocados/nuevos; XML válidos; todas las modificaciones de NavGraph/SongItem/SongList/ViewModel/App/Home confirmadas con grep.
 - Pruebas manuales pendientes: ver "Próximos pasos exactos" en AETHER_PROGRESS.md.
 - Sin pruebas automáticas para `PlaylistRepository` (usa `Context`/archivos); candidata a una fase con Robolectric o a extraer lógica pura.
+
+## Fase 9
+- Nueva: `UnknownLabelsTest.kt` (3 casos). `LibraryQueriesTest` sigue esperando los textos en español (valores por defecto). NO EJECUTADAS aquí.
+- Verificación estática con script: 179 claves en español y 179 en inglés, mismas claves y mismos marcadores de formato; XML válidos; llaves/paréntesis balanceados en los 4 archivos Kotlin tocados; sin referencias a las constantes antiguas.
+- Pruebas manuales pendientes: ver "Próximos pasos exactos" en AETHER_PROGRESS.md.

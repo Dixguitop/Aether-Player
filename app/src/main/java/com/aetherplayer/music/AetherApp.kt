@@ -1,7 +1,9 @@
 package com.aetherplayer.music
 
 import android.app.Application
+import android.content.res.Configuration
 import com.aetherplayer.music.data.media.QueueStore
+import com.aetherplayer.music.data.model.UnknownLabels
 import com.aetherplayer.music.data.preferences.UserPreferencesRepository
 import com.aetherplayer.music.data.repository.MusicRepository
 import com.aetherplayer.music.data.repository.PlaylistRepository
@@ -44,6 +46,7 @@ class AetherApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        refreshUnknownLabels()
         preferencesRepository = UserPreferencesRepository(this)
         musicRepository = MusicRepository(this)
         queueStore = QueueStore(this)
@@ -62,4 +65,16 @@ class AetherApp : Application() {
         playbackCoordinator.start()
         playlistRepository.start()
     }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // Si cambió el idioma, las listas ya construidas llevan los textos antiguos: se vuelven a generar.
+        if (refreshUnknownLabels() && ::musicRepository.isInitialized) musicRepository.requestRescan()
+    }
+
+    private fun refreshUnknownLabels(): Boolean =
+        UnknownLabels.update(
+            artist = resources.getString(R.string.unknown_artist),
+            album = resources.getString(R.string.unknown_album)
+        )
 }

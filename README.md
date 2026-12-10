@@ -12,6 +12,7 @@ Reproductor de música local para Android (Jetpack Compose, Media3, DataStore). 
 - Cola editable y sincronizada con Media3: reproducir a continuación, añadir, quitar, reordenar arrastrando, saltar a una canción y limpiar.
 - La biblioteca se actualiza sola al volver a la app si pasaron más de 2 minutos desde el último escaneo.
 - Listas de reproducción persistentes: crear, renombrar, eliminar, añadir y quitar canciones desde el menú de cualquier canción, reproducir en orden o aleatorio.
+- Interfaz en español e inglés (sigue el idioma del sistema; en Android 13+ también por app desde Ajustes → Idioma).
 - Temporizador de apagado en el reproductor y en Ajustes, que sigue activo en segundo plano.
 - Restauración de la última canción, cola y posición (según la preferencia) al abrir la aplicación.
 - Reproducción en segundo plano con MediaSession y notificación; reanudación de la última cola desde el botón multimedia con la app cerrada (`onPlaybackResumption`).

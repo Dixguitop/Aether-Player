@@ -1,8 +1,15 @@
 # AETHER_PROGRESS.md
 
 ## Fase actual
-Fase 8 — Listas de reproducción persistentes (crear, renombrar, eliminar, añadir/quitar canciones, reproducir). **Estado: implementada; compilación y pruebas de esta fase NO verificadas.**
-Reportado por Diego: la compilación en GitHub salió sin errores tras la Fase 7 (incluye fases 6 y 7). Sin pruebas en dispositivo reportadas de las fases 3, 4a y 6.
+Fase 9 — Idiomas: inglés completo, idioma por app y textos de "desconocido" traducibles (parte de "Temas e idiomas"). **Estado: implementada; compilación y pruebas de esta fase NO verificadas.**
+Estado de verificación acumulado: Diego reportó compilación correcta hasta la Fase 7. Las fases 8 y 9 no tienen resultado de compilación reportado; ninguna fase tiene pruebas en dispositivo reportadas.
+
+### Plan de la fase (protocolo, sección 1)
+- Arquitectura revisada: textos en `strings.xml`; el único texto fijo visible en código era "Artista/Álbum desconocido" en `Song`.
+- Dependencias: ninguna nueva (el selector de idioma usa los ajustes del sistema de Android 13+).
+- Funciones afectadas: `Song.displayArtist/displayAlbum`, `AetherApp`, `SettingsScreen`, manifiesto.
+- Archivos: ver "Archivos modificados en la Fase 9".
+- Cómo se comprueba: compilación en CI; pruebas `UnknownLabelsTest`/`LibraryQueriesTest`; en el teléfono, cambiar el idioma del sistema o de la app y revisar pantallas.
 
 ## Fases completadas
 Ninguna declarada como completada con compilación verificada. La Fase 1 se entrega como línea base documentada.
@@ -15,6 +22,25 @@ Según lectura del código (no ejecutadas aquí):
 - Favoritos, historial (200 máx., sin duplicados), búsqueda, álbumes, artistas, temporizador de apagado.
 - Restauración de última canción/cola/posición; ajustes (tema, acento, orden, recordar posición); onboarding.
 - 5 pruebas unitarias; workflow de GitHub Actions (tests + APK debug).
+
+## Archivos modificados en la Fase 9
+Nuevos:
+- `res/values-en/strings.xml`: las 179 cadenas traducidas al inglés (claves y marcadores `%1$s/%1$d` verificados contra el español con script). Traducción hecha por Claude, sin revisión de un hablante nativo.
+- `res/xml/locales_config.xml`: idiomas admitidos (es, en) para el selector de idioma por app de Android 13+.
+- `data/model/UnknownLabels.kt`: textos de "desconocido" tomados de los recursos según el idioma.
+- `test/.../UnknownLabelsTest.kt` (3 casos).
+Modificados:
+- `AndroidManifest.xml`: `android:localeConfig`.
+- `data/model/Song.kt`: `displayArtist`/`displayAlbum` ahora usan `UnknownLabels` (antes constantes en español).
+- `AetherApp.kt`: carga los textos al iniciar y, si el idioma cambia con la app abierta, relanza un reescaneo para regenerar listas con los textos nuevos.
+- `ui/screens/settings/SettingsScreen.kt`: fila "Idioma" (solo Android 13+) que abre los ajustes de idioma de la app del sistema.
+- `res/values/strings.xml`: `settings_language`, `settings_language_hint`.
+Decisiones y límites:
+- Android 12 o inferior: la app sigue el idioma del sistema (es/en; otro idioma → español por defecto). No hay selector propio.
+- Los textos de log y errores internos siguen en español (no son visibles al usuario).
+- La notificación multimedia de una canción ya en cola conserva el texto de "desconocido" del idioma anterior hasta cambiar de canción.
+- "1 canciones"/"1 songs" (sin plural) ya existía; pendiente usar `plurals`.
+- NO probado: cambio de idioma con la app abierta, Android 13+ real, textos largos en inglés en pantallas pequeñas.
 
 ## Archivos modificados en la Fase 8
 Nuevos:
@@ -109,7 +135,7 @@ Solo documentación nueva: `AETHER_PROGRESS.md`, `AETHER_ARCHITECTURE.md`, `AETH
 | P6 | Baja | Carátulas incrustadas no se leen; sin MediaStore/permiso no hay carátula (README). |
 | P7 | Baja | Reordenar la cola arrastrando solo mueve dentro de la zona visible (README). |
 | P8 | Cosmética | Destinos Search/History/Queue/Onboarding usan el icono `Info` como marcador (no se muestran en la barra inferior). |
-| P9 | Info | 4 strings sin uso: `unknown_album`, `unknown_artist`, `default_notification_channel_name`, `queue_title`. |
+| P9 | Info | Strings sin uso: `default_notification_channel_name`, `queue_title` (`unknown_*` ya se usan desde la Fase 9). |
 | P11 | Media (CORREGIDO en Fase 3) | Carrera: `persistQueue` borraba la cola guardada antes de conectar el controlador. |
 | P12 | Info | Riesgos de Fase 3 sin comprobar: firma exacta de `onPlaybackResumption` en Media3 1.4.1, comportamiento de Android 12+ con servicios en primer plano iniciados desde botón, y reanudación con caché vacía (no reanuda). |
 | P13 | Info | Riesgo 4a: `rescanIfStale` cancela y relanza el escaneo vía `collectLatest`; verificar que no parpadee la barra de progreso ni gaste batería en bibliotecas grandes. |
@@ -124,13 +150,13 @@ Solo documentación nueva: `AETHER_PROGRESS.md`, `AETHER_ARCHITECTURE.md`, `AETH
 - Fase 6: varias carpetas (HECHA, sin compilar). La fase correctiva prevista no fue necesaria: el build de la Fase 5 salió verde.
 - Fase 7: pruebas de LibraryQueries (HECHA, sin ejecutar). Pendiente de la antigua Fase 7: verificación en dispositivo de F3/F4a/F6, pruebas de coordinador y caché, y P4 (doble ordenación), según resultados.
 - Fase 8 (alta): listas de reproducción (HECHA, sin compilar). Pendiente de esta línea: cola mejorada y reordenar canciones dentro de una lista.
-- Fase 9 (alta): temas, idiomas y personalización visual.
+- Fase 9 (alta): idiomas (HECHA en parte: inglés + idioma por app, sin compilar). Pendiente: personalización visual (más temas/colores, tipografía), plurales.
 - Fase 10 (alta): marcadores musicales y letras sincronizadas (.lrc).
 - Fase 11 (alta): ecualizador/efectos (`android.media.audiofx`).
 - Fase 12+ (posterior): Aether Studio, visualizadores, estadísticas, recomendaciones, widgets, integraciones (una fase por función).
 Cada fase se entrega como `AetherPlayer_Phase_NN.zip`.
 
 ## Próximos pasos exactos
-1. Diego: compilar `AetherPlayer_Phase_08.zip` con el workflow y confirmar (o enviar el Summary si falla).
-2. Si compila, probar en el teléfono: (a) Inicio → icono de listas → Nueva lista; (b) menú ⋮ de una canción → Añadir a lista (crear una nueva desde ahí y añadir a una existente; añadir la misma dos veces debe avisar); (c) abrir la lista → Reproducir / Aleatorio; (d) ⋮ → Quitar de la lista; (e) renombrar y eliminar (atrás debe volver a la lista de listas); (f) cerrar la app del todo y reabrir: las listas deben seguir ahí.
-3. Después: Fase 9 (temas, idiomas y personalización visual) o reordenar canciones en listas, según resultados.
+1. Diego: compilar `AetherPlayer_Phase_09.zip` (incluye fases 8 y 9) con el workflow y confirmar (o enviar el Summary si falla).
+2. Si compila, probar en el teléfono: (a) cambiar el idioma del sistema a inglés → toda la app debe verse en inglés (incluida "Unknown artist"); (b) Android 13+: Ajustes de la app → Idioma abre el selector del sistema; (c) todo lo de la Fase 8 (listas) y las pruebas manuales pendientes de las fases 3, 4a y 6.
+3. Después: personalización visual, reordenar canciones en listas, o marcadores/letras según prioridad del protocolo.
