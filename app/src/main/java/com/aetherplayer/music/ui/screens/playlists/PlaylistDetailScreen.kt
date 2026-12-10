@@ -31,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -98,7 +99,7 @@ private fun PlaylistDetailContent(
                 title = stringResource(R.string.playlist_empty_title),
                 subtitle = stringResource(R.string.playlist_empty_subtitle),
                 detail = if (view.missingCount > 0) {
-                    stringResource(R.string.playlist_missing_songs, view.missingCount)
+                    pluralStringResource(R.plurals.songs_missing, view.missingCount, view.missingCount)
                 } else {
                     null
                 }
@@ -125,7 +126,7 @@ private fun PlaylistDetailContent(
                 if (view.missingCount > 0) {
                     item(key = "missing") {
                         Text(
-                            text = stringResource(R.string.playlist_missing_songs, view.missingCount),
+                            text = pluralStringResource(R.plurals.songs_missing, view.missingCount, view.missingCount),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
@@ -141,7 +142,21 @@ private fun PlaylistDetailContent(
                     onToggleFavorite = { viewModel.toggleFavorite(it.id) },
                     onPlayNext = viewModel::playNext,
                     onAddToQueue = viewModel::addToQueue,
-                    onRemove = { viewModel.removeFromPlaylist(view.id, it.id) }
+                    onRemove = { viewModel.removeFromPlaylist(view.id, it.id) },
+                    onMoveUp = { visibleIndex ->
+                        val songId = songs[visibleIndex].id
+                        val fullIds = view.playlist.songIds
+                        val from = fullIds.indexOf(songId)
+                        if (from > 0) viewModel.moveInPlaylist(view.id, from, from - 1)
+                    },
+                    onMoveDown = { visibleIndex ->
+                        val songId = songs[visibleIndex].id
+                        val fullIds = view.playlist.songIds
+                        val from = fullIds.indexOf(songId)
+                        if (from >= 0 && from < fullIds.lastIndex) {
+                            viewModel.moveInPlaylist(view.id, from, from + 1)
+                        }
+                    }
                 )
             }
         }

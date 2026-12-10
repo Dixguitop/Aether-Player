@@ -179,4 +179,23 @@
     <string name="playlist_song_added">Added to the playlist</string>
     <string name="playlist_song_already">Already in the playlist</string>
     <string name="playlist_error">Couldn\'t save the playlist</string>
+
+    <plurals name="songs_count">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <plurals name="songs_found">
+        <item quantity="one">%d song found</item>
+        <item quantity="other">%d songs found</item>
+    </plurals>
+    <plurals name="songs_missing">
+        <item quantity="one">%d song unavailable right now</item>
+        <item quantity="other">%d songs unavailable right now</item>
+    </plurals>
+    <plurals name="albums_count">
+        <item quantity="one">%d album</item>
+        <item quantity="other">%d albums</item>
+    </plurals>
+    <string name="playlist_move_up">Move up</string>
+    <string name="playlist_move_down">Move down</string>
 </resources>

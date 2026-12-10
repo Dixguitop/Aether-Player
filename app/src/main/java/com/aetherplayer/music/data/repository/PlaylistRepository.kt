@@ -99,6 +99,20 @@ class PlaylistRepository(context: Context, private val scope: CoroutineScope) {
         }
     }
 
+    /** Mueve una canción dentro de la lista. from/to son índices en la lista de IDs actuales. */
+    suspend fun moveSong(id: String, from: Int, to: Int): Boolean {
+        if (from == to || from < 0 || to < 0) return false
+        val now = System.currentTimeMillis()
+        return mutate { list ->
+            val target = list.firstOrNull { it.id == id } ?: return@mutate null
+            val ids = target.songIds.toMutableList()
+            if (from >= ids.size || to >= ids.size) return@mutate null
+            val item = ids.removeAt(from)
+            ids.add(to, item)
+            list.map { if (it.id == id) it.copy(songIds = ids, updatedAt = now) else it }
+        }
+    }
+
     suspend fun clearAll() = withContext(Dispatchers.IO) {
         mutex.withLock {
             file.delete()

@@ -2,7 +2,6 @@ package com.aetherplayer.music.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,6 +17,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PlaylistAdd
@@ -38,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -55,17 +57,30 @@ fun SongItem(
     onAddToQueue: () -> Unit,
     modifier: Modifier = Modifier,
     supportingText: String = "${song.displayArtist} • ${song.durationLabel}",
-    onRemoveFromList: (() -> Unit)? = null
+    onRemoveFromList: (() -> Unit)? = null,
+    onMoveUp: (() -> Unit)? = null,
+    onMoveDown: (() -> Unit)? = null
 ) {
     val addToPlaylist = LocalAddToPlaylist.current
+    val shape = RoundedCornerShape(12.dp)
+
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .clip(shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .background(
+                if (isPlaying) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                else MaterialTheme.colorScheme.surface
+            )
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ArtworkThumb(song.albumArtUri, 52)
+        ArtworkThumb(
+            artwork = song.albumArtUri,
+            sizeDp = 52,
+            modifier = Modifier.clip(RoundedCornerShape(10.dp))
+        )
 
         Spacer(modifier = Modifier.width(14.dp))
 
@@ -73,6 +88,7 @@ fun SongItem(
             Text(
                 text = song.displayTitle,
                 style = MaterialTheme.typography.titleMedium,
+                fontWeight = if (isPlaying) FontWeight.SemiBold else FontWeight.Medium,
                 color = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -89,8 +105,11 @@ fun SongItem(
         IconButton(onClick = onToggleFavorite) {
             Icon(
                 imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                contentDescription = stringResource(if (isFavorite) R.string.favorite_remove else R.string.favorite_add),
-                tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                contentDescription = stringResource(
+                    if (isFavorite) R.string.favorite_remove else R.string.favorite_add
+                ),
+                tint = if (isFavorite) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
@@ -130,6 +149,26 @@ fun SongItem(
                         }
                     )
                 }
+                if (onMoveUp != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.playlist_move_up)) },
+                        leadingIcon = { Icon(Icons.Default.KeyboardArrowUp, contentDescription = null) },
+                        onClick = {
+                            menuExpanded = false
+                            onMoveUp()
+                        }
+                    )
+                }
+                if (onMoveDown != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.playlist_move_down)) },
+                        leadingIcon = { Icon(Icons.Default.KeyboardArrowDown, contentDescription = null) },
+                        onClick = {
+                            menuExpanded = false
+                            onMoveDown()
+                        }
+                    )
+                }
                 if (onRemoveFromList != null) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.playlist_remove_song)) },
@@ -150,7 +189,7 @@ fun ArtworkThumb(artwork: android.net.Uri?, sizeDp: Int, modifier: Modifier = Mo
     Box(
         modifier = modifier
             .size(sizeDp.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center
     ) {

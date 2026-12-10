@@ -71,3 +71,29 @@ Esto NO sustituye a una compilación: no detecta errores de tipos, de sintaxis n
 - Nueva: `UnknownLabelsTest.kt` (3 casos). `LibraryQueriesTest` sigue esperando los textos en español (valores por defecto). NO EJECUTADAS aquí.
 - Verificación estática con script: 179 claves en español y 179 en inglés, mismas claves y mismos marcadores de formato; XML válidos; llaves/paréntesis balanceados en los 4 archivos Kotlin tocados; sin referencias a las constantes antiguas.
 - Pruebas manuales pendientes: ver "Próximos pasos exactos" en AETHER_PROGRESS.md.
+
+## Fase 10
+- Plurales añadidos (4) y call sites actualizados a pluralStringResource. NO EJECUTADAS.
+- moveSong en PlaylistRepository + moveInPlaylist en ViewModel. Sin prueba unitaria nueva (la lógica es trivial move de lista + escritura atómica ya cubierta por el patrón existente).
+- Verificación estática: XML válido, imports de pluralStringResource presentes.
+
+## Fase 11
+- UI de reordenación (menú Mover arriba/abajo) en PlaylistDetailScreen.
+- Extensión opcional de SongItem / songItems (no afecta otras pantallas).
+- Resolución de índice real vía songId para soportar canciones faltantes.
+- NO EJECUTADAS pruebas unitarias ni instrumentadas. Verificación estática de firmas y call sites OK.
+
+## Fase 12
+- Refresco visual: Color.kt, Theme.kt, Type.kt.
+- Solo capa de tema; sin cambios de lógica ni layout.
+- NO EJECUTADAS pruebas. Verificación estática de sintaxis y roles Material3 OK.
+
+## Fase 13
+- Animaciones de transición en NavHost + AnimatedVisibility del MiniPlayer.
+- Solo AetherNavGraph.kt modificado.
+- NO EJECUTADAS pruebas. Verificación estática de imports y parámetros de transición OK.
+
+## Fase 14
+- Rediseño visual MiniPlayer (progreso + botón circular) y SongItem (estado playing).
+- MiniPlayerHost pasa positionState.
+- NO EJECUTADAS pruebas. Verificación estática de firmas OK.

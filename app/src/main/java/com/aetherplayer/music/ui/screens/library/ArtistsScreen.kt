@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -86,7 +87,7 @@ fun ArtistsScreen(viewModel: MainViewModel) {
                         Column {
                             Text(artist.name, style = MaterialTheme.typography.titleMedium)
                             Text(
-                                text = stringResource(R.string.library_artist_summary, artist.songCount, artist.albumCount),
+                                text = "${pluralStringResource(R.plurals.songs_count, artist.songCount, artist.songCount)} • ${pluralStringResource(R.plurals.albums_count, artist.albumCount, artist.albumCount)}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

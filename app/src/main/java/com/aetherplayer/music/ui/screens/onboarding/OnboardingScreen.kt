@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -245,7 +246,7 @@ private fun FolderStep(
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = if (songCount == 0) stringResource(R.string.onboarding_folder_empty)
-                else stringResource(R.string.onboarding_folder_found, songCount),
+                else pluralStringResource(R.plurals.songs_found, songCount, songCount),
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (songCount == 0) MaterialTheme.colorScheme.error
                 else MaterialTheme.colorScheme.primary

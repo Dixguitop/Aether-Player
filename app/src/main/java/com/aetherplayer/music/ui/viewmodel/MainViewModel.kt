@@ -295,6 +295,12 @@ class MainViewModel(
         }
     }
 
+    fun moveInPlaylist(playlistId: String, from: Int, to: Int) {
+        viewModelScope.launch {
+            if (!playlistRepository.moveSong(playlistId, from, to)) notify(R.string.playlist_error)
+        }
+    }
+
     fun clearHistory() {
         viewModelScope.launch { preferences.clearHistory() }
     }

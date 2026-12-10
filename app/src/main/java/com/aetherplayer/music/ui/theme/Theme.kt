@@ -22,12 +22,13 @@ fun AetherTheme(
 ) {
     val darkTheme = when (themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
+        ThemeMode.LIGHT  -> false
+        ThemeMode.DARK   -> true
     }
 
     val primary = accent.toColor()
     val primaryContainer = accent.toColorContainer()
+    val secondary = accent.toSecondary()
 
     val colorScheme = if (darkTheme) {
         darkColorScheme(
@@ -35,30 +36,59 @@ fun AetherTheme(
             onPrimary = Color.White,
             primaryContainer = primaryContainer,
             onPrimaryContainer = primary,
-            secondary = primary.copy(alpha = 0.8f),
+            secondary = secondary,
+            onSecondary = Color.White,
+            secondaryContainer = primaryContainer.copy(alpha = 0.7f),
+            onSecondaryContainer = primary,
+            tertiary = primary.copy(alpha = 0.65f),
+            onTertiary = Color.White,
             background = AetherBackground,
             onBackground = AetherOnBackground,
             surface = AetherSurface,
             onSurface = AetherOnSurface,
             surfaceVariant = AetherSurfaceVariant,
             onSurfaceVariant = AetherOnSurfaceVariant,
+            surfaceContainerLowest = AetherBackground,
+            surfaceContainerLow = AetherSurface,
+            surfaceContainer = AetherElevated,
+            surfaceContainerHigh = AetherSurfaceVariant,
+            surfaceContainerHighest = Color(0xFF242430),
             outline = AetherOutline,
-            outlineVariant = AetherOutline.copy(alpha = 0.5f)
+            outlineVariant = AetherOutline.copy(alpha = 0.45f),
+            inverseSurface = AetherOnSurface,
+            inverseOnSurface = AetherBackground,
+            inversePrimary = primaryContainer,
+            scrim = Color.Black.copy(alpha = 0.6f)
         )
     } else {
         lightColorScheme(
             primary = primary,
             onPrimary = Color.White,
-            primaryContainer = primary.copy(alpha = 0.15f),
+            primaryContainer = primary.copy(alpha = 0.14f),
             onPrimaryContainer = primary,
-            secondary = primary.copy(alpha = 0.8f),
-            background = Color(0xFFF8F8FC),
-            onBackground = Color(0xFF1A1A22),
-            surface = Color.White,
-            onSurface = Color(0xFF1A1A22),
-            surfaceVariant = Color(0xFFF0F0F5),
-            onSurfaceVariant = Color(0xFF5A5A6A),
-            outline = Color(0xFFD0D0D8)
+            secondary = secondary,
+            onSecondary = Color.White,
+            secondaryContainer = primary.copy(alpha = 0.10f),
+            onSecondaryContainer = primary,
+            tertiary = primary.copy(alpha = 0.55f),
+            onTertiary = Color.White,
+            background = Color(0xFFF7F7FB),
+            onBackground = Color(0xFF14141C),
+            surface = Color(0xFFFFFFFF),
+            onSurface = Color(0xFF14141C),
+            surfaceVariant = Color(0xFFEEEEF4),
+            onSurfaceVariant = Color(0xFF55556A),
+            surfaceContainerLowest = Color(0xFFFFFFFF),
+            surfaceContainerLow = Color(0xFFF9F9FC),
+            surfaceContainer = Color(0xFFF2F2F7),
+            surfaceContainerHigh = Color(0xFFECECF2),
+            surfaceContainerHighest = Color(0xFFE4E4EC),
+            outline = Color(0xFFC8C8D4),
+            outlineVariant = Color(0xFFDCDCE6),
+            inverseSurface = Color(0xFF2A2A34),
+            inverseOnSurface = Color(0xFFF0F0F5),
+            inversePrimary = primary,
+            scrim = Color.Black.copy(alpha = 0.4f)
         )
     }
 
@@ -68,7 +98,9 @@ fun AetherTheme(
             val window = (view.context as Activity).window
             window.statusBarColor = Color.Transparent.toArgb()
             window.navigationBarColor = Color.Transparent.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            val insetsController = WindowCompat.getInsetsController(window, view)
+            insetsController.isAppearanceLightStatusBars = !darkTheme
+            insetsController.isAppearanceLightNavigationBars = !darkTheme
         }
     }
 

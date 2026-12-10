@@ -1,5 +1,13 @@
 package com.aetherplayer.music.ui.navigation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
@@ -63,6 +71,10 @@ import com.aetherplayer.music.ui.screens.queue.QueueScreen
 import com.aetherplayer.music.ui.screens.search.SearchScreen
 import com.aetherplayer.music.ui.screens.settings.SettingsScreen
 import com.aetherplayer.music.ui.viewmodel.MainViewModel
+
+/** Duraciones cortas y consistentes para que la UI se sienta rápida y pulida. */
+private const val TRANSITION_MS = 260
+private const val MINI_PLAYER_MS = 220
 
 sealed class Screen(val route: String, val titleRes: Int, val icon: ImageVector, val selectedIcon: ImageVector) {
     data object Home : Screen("home", R.string.nav_home, Icons.Outlined.Home, Icons.Filled.Home)
@@ -132,7 +144,17 @@ fun AetherNavGraph(viewModel: MainViewModel) {
         bottomBar = {
             if (showBottomBar || showMiniPlayer) {
                 Column {
-                    if (showMiniPlayer) {
+                    AnimatedVisibility(
+                        visible = showMiniPlayer,
+                        enter = slideInVertically(
+                            animationSpec = tween(MINI_PLAYER_MS),
+                            initialOffsetY = { it }
+                        ) + fadeIn(animationSpec = tween(MINI_PLAYER_MS)),
+                        exit = slideOutVertically(
+                            animationSpec = tween(MINI_PLAYER_MS),
+                            targetOffsetY = { it }
+                        ) + fadeOut(animationSpec = tween(MINI_PLAYER_MS))
+                    ) {
                         MiniPlayerHost(
                             viewModel = viewModel,
                             onOpenPlayer = { navController.navigate(Screen.FullPlayer.route) }
@@ -177,7 +199,19 @@ fun AetherNavGraph(viewModel: MainViewModel) {
         NavHost(
             navController = navController,
             startDestination = startDestination,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(innerPadding),
+            enterTransition = {
+                fadeIn(animationSpec = tween(TRANSITION_MS))
+            },
+            exitTransition = {
+                fadeOut(animationSpec = tween(TRANSITION_MS))
+            },
+            popEnterTransition = {
+                fadeIn(animationSpec = tween(TRANSITION_MS))
+            },
+            popExitTransition = {
+                fadeOut(animationSpec = tween(TRANSITION_MS))
+            }
         ) {
             composable(Screen.Onboarding.route) {
                 OnboardingScreen(
@@ -189,6 +223,7 @@ fun AetherNavGraph(viewModel: MainViewModel) {
                     }
                 )
             }
+            // Bottom-nav tabs: fade only (fast and non-distracting)
             composable(Screen.Home.route) {
                 HomeScreen(
                     viewModel = viewModel,
@@ -211,13 +246,68 @@ fun AetherNavGraph(viewModel: MainViewModel) {
                     }
                 )
             }
-            composable(Screen.Search.route) {
+            // Secondary screens: horizontal slide + fade
+            composable(
+                route = Screen.Search.route,
+                enterTransition = {
+                    slideInHorizontally(animationSpec = tween(TRANSITION_MS)) { it / 4 } +
+                        fadeIn(animationSpec = tween(TRANSITION_MS))
+                },
+                exitTransition = {
+                    slideOutHorizontally(animationSpec = tween(TRANSITION_MS)) { it / 4 } +
+                        fadeOut(animationSpec = tween(TRANSITION_MS))
+                },
+                popEnterTransition = {
+                    slideInHorizontally(animationSpec = tween(TRANSITION_MS)) { -it / 4 } +
+                        fadeIn(animationSpec = tween(TRANSITION_MS))
+                },
+                popExitTransition = {
+                    slideOutHorizontally(animationSpec = tween(TRANSITION_MS)) { it / 4 } +
+                        fadeOut(animationSpec = tween(TRANSITION_MS))
+                }
+            ) {
                 SearchScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
             }
-            composable(Screen.History.route) {
+            composable(
+                route = Screen.History.route,
+                enterTransition = {
+                    slideInHorizontally(animationSpec = tween(TRANSITION_MS)) { it / 4 } +
+                        fadeIn(animationSpec = tween(TRANSITION_MS))
+                },
+                exitTransition = {
+                    slideOutHorizontally(animationSpec = tween(TRANSITION_MS)) { it / 4 } +
+                        fadeOut(animationSpec = tween(TRANSITION_MS))
+                },
+                popEnterTransition = {
+                    slideInHorizontally(animationSpec = tween(TRANSITION_MS)) { -it / 4 } +
+                        fadeIn(animationSpec = tween(TRANSITION_MS))
+                },
+                popExitTransition = {
+                    slideOutHorizontally(animationSpec = tween(TRANSITION_MS)) { it / 4 } +
+                        fadeOut(animationSpec = tween(TRANSITION_MS))
+                }
+            ) {
                 HistoryScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
             }
-            composable(Screen.Playlists.route) {
+            composable(
+                route = Screen.Playlists.route,
+                enterTransition = {
+                    slideInHorizontally(animationSpec = tween(TRANSITION_MS)) { it / 4 } +
+                        fadeIn(animationSpec = tween(TRANSITION_MS))
+                },
+                exitTransition = {
+                    slideOutHorizontally(animationSpec = tween(TRANSITION_MS)) { it / 4 } +
+                        fadeOut(animationSpec = tween(TRANSITION_MS))
+                },
+                popEnterTransition = {
+                    slideInHorizontally(animationSpec = tween(TRANSITION_MS)) { -it / 4 } +
+                        fadeIn(animationSpec = tween(TRANSITION_MS))
+                },
+                popExitTransition = {
+                    slideOutHorizontally(animationSpec = tween(TRANSITION_MS)) { it / 4 } +
+                        fadeOut(animationSpec = tween(TRANSITION_MS))
+                }
+            ) {
                 PlaylistsScreen(
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() },
@@ -226,7 +316,23 @@ fun AetherNavGraph(viewModel: MainViewModel) {
             }
             composable(
                 route = Screen.PlaylistDetail.route,
-                arguments = listOf(navArgument(Screen.PlaylistDetail.ARG_ID) { type = NavType.StringType })
+                arguments = listOf(navArgument(Screen.PlaylistDetail.ARG_ID) { type = NavType.StringType }),
+                enterTransition = {
+                    slideInHorizontally(animationSpec = tween(TRANSITION_MS)) { it / 4 } +
+                        fadeIn(animationSpec = tween(TRANSITION_MS))
+                },
+                exitTransition = {
+                    slideOutHorizontally(animationSpec = tween(TRANSITION_MS)) { it / 4 } +
+                        fadeOut(animationSpec = tween(TRANSITION_MS))
+                },
+                popEnterTransition = {
+                    slideInHorizontally(animationSpec = tween(TRANSITION_MS)) { -it / 4 } +
+                        fadeIn(animationSpec = tween(TRANSITION_MS))
+                },
+                popExitTransition = {
+                    slideOutHorizontally(animationSpec = tween(TRANSITION_MS)) { it / 4 } +
+                        fadeOut(animationSpec = tween(TRANSITION_MS))
+                }
             ) { entry ->
                 PlaylistDetailScreen(
                     viewModel = viewModel,
@@ -234,10 +340,45 @@ fun AetherNavGraph(viewModel: MainViewModel) {
                     onBack = { navController.popBackStack() }
                 )
             }
-            composable(Screen.Queue.route) {
+            composable(
+                route = Screen.Queue.route,
+                enterTransition = {
+                    slideInVertically(animationSpec = tween(TRANSITION_MS)) { it / 3 } +
+                        fadeIn(animationSpec = tween(TRANSITION_MS))
+                },
+                exitTransition = {
+                    slideOutVertically(animationSpec = tween(TRANSITION_MS)) { it / 3 } +
+                        fadeOut(animationSpec = tween(TRANSITION_MS))
+                },
+                popEnterTransition = {
+                    fadeIn(animationSpec = tween(TRANSITION_MS))
+                },
+                popExitTransition = {
+                    slideOutVertically(animationSpec = tween(TRANSITION_MS)) { it / 3 } +
+                        fadeOut(animationSpec = tween(TRANSITION_MS))
+                }
+            ) {
                 QueueScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
             }
-            composable(Screen.FullPlayer.route) {
+            // FullPlayer: vertical slide up (feels like expanding from MiniPlayer)
+            composable(
+                route = Screen.FullPlayer.route,
+                enterTransition = {
+                    slideInVertically(animationSpec = tween(TRANSITION_MS)) { it } +
+                        fadeIn(animationSpec = tween(TRANSITION_MS))
+                },
+                exitTransition = {
+                    slideOutVertically(animationSpec = tween(TRANSITION_MS)) { it } +
+                        fadeOut(animationSpec = tween(TRANSITION_MS))
+                },
+                popEnterTransition = {
+                    fadeIn(animationSpec = tween(TRANSITION_MS))
+                },
+                popExitTransition = {
+                    slideOutVertically(animationSpec = tween(TRANSITION_MS)) { it } +
+                        fadeOut(animationSpec = tween(TRANSITION_MS))
+                }
+            ) {
                 FullPlayerScreen(
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() },
@@ -267,8 +408,10 @@ fun AetherNavGraph(viewModel: MainViewModel) {
 @Composable
 private fun MiniPlayerHost(viewModel: MainViewModel, onOpenPlayer: () -> Unit) {
     val playback by viewModel.playback.collectAsStateWithLifecycle()
+    val position by viewModel.position.collectAsStateWithLifecycle()
     MiniPlayer(
         playbackState = playback,
+        positionState = position,
         onTogglePlay = viewModel::togglePlayPause,
         onNext = viewModel::seekToNext,
         onOpenPlayer = onOpenPlayer
