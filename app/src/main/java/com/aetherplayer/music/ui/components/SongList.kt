@@ -13,7 +13,8 @@ fun LazyListScope.songItems(
     onToggleFavorite: (Song) -> Unit,
     onPlayNext: (Song) -> Unit,
     onAddToQueue: (Song) -> Unit,
-    supportingText: ((Int, Song) -> String)? = null
+    supportingText: ((Int, Song) -> String)? = null,
+    onRemove: ((Song) -> Unit)? = null
 ) {
     itemsIndexed(songs, key = { _, song -> "$keyPrefix:${song.id}" }) { index, song ->
         if (supportingText != null) {
@@ -25,7 +26,8 @@ fun LazyListScope.songItems(
                 onToggleFavorite = { onToggleFavorite(song) },
                 onPlayNext = { onPlayNext(song) },
                 onAddToQueue = { onAddToQueue(song) },
-                supportingText = supportingText(index, song)
+                supportingText = supportingText(index, song),
+                onRemoveFromList = onRemove?.let { remove -> { remove(song) } }
             )
         } else {
             SongItem(
@@ -35,7 +37,8 @@ fun LazyListScope.songItems(
                 onClick = { onPlay(index) },
                 onToggleFavorite = { onToggleFavorite(song) },
                 onPlayNext = { onPlayNext(song) },
-                onAddToQueue = { onAddToQueue(song) }
+                onAddToQueue = { onAddToQueue(song) },
+                onRemoveFromList = onRemove?.let { remove -> { remove(song) } }
             )
         }
     }

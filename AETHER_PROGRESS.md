@@ -1,8 +1,8 @@
 # AETHER_PROGRESS.md
 
 ## Fase actual
-Fase 6 — Varias carpetas de música con migración de la carpeta única. **Estado: implementada; compilación y pruebas de esta fase NO verificadas.**
-Verificado por Diego (reportado, en GitHub Actions): el ZIP de la Fase 5 (que incluye las fases 1–4a) compila sin errores. No se detalló el resultado de las pruebas unitarias ni hay pruebas en dispositivo de las fases 3 y 4a.
+Fase 8 — Listas de reproducción persistentes (crear, renombrar, eliminar, añadir/quitar canciones, reproducir). **Estado: implementada; compilación y pruebas de esta fase NO verificadas.**
+Reportado por Diego: la compilación en GitHub salió sin errores tras la Fase 7 (incluye fases 6 y 7). Sin pruebas en dispositivo reportadas de las fases 3, 4a y 6.
 
 ## Fases completadas
 Ninguna declarada como completada con compilación verificada. La Fase 1 se entrega como línea base documentada.
@@ -15,6 +15,34 @@ Según lectura del código (no ejecutadas aquí):
 - Favoritos, historial (200 máx., sin duplicados), búsqueda, álbumes, artistas, temporizador de apagado.
 - Restauración de última canción/cola/posición; ajustes (tema, acento, orden, recordar posición); onboarding.
 - 5 pruebas unitarias; workflow de GitHub Actions (tests + APK debug).
+
+## Archivos modificados en la Fase 8
+Nuevos:
+- `data/model/Playlist.kt`: `Playlist` (id UUID, nombre, IDs de canciones, fechas) y `PlaylistView` (lista + canciones disponibles); límite de nombre 60 caracteres.
+- `data/playlist/PlaylistCodec.kt`: formato de texto propio con escapes, sin dependencias de Android (probable en JVM).
+- `data/repository/PlaylistRepository.kt`: única fuente de verdad; Mutex; cada cambio se escribe a `playlists.txt` (temporal + renombrado) ANTES de publicarse; carga diferida segura (si no se puede leer, no se publica un estado vacío para no sobrescribir); copia `.bak` si el archivo tiene contenido ilegible; `create/rename/delete/addSong/removeSong/clearAll`.
+- `ui/components/PlaylistDialogs.kt`: `PlaylistNameDialog`, `AddToPlaylistDialog` y `LocalAddToPlaylist` (CompositionLocal que alimenta el menú de TODAS las filas de canciones sin cambiar sus pantallas).
+- `ui/screens/playlists/PlaylistsScreen.kt` y `PlaylistDetailScreen.kt`.
+- `test/.../PlaylistCodecTest.kt` (6 casos).
+Modificados:
+- `ui/components/SongItem.kt` y `SongList.kt`: opción "Añadir a lista" (si hay proveedor) y "Quitar de la lista" (solo en el detalle de una lista).
+- `ui/navigation/AetherNavGraph.kt`: rutas `playlists` y `playlist/{playlistId}`; aloja el diálogo "Añadir a lista".
+- `ui/screens/home/HomeScreen.kt`: botón de listas en la barra superior.
+- `ui/viewmodel/MainViewModel.kt`: `playlistViews`, `createPlaylist/renamePlaylist/deletePlaylist/addToPlaylist/removeFromPlaylist`, `playList` (reutilizado por `playAll`), `resetSettings` borra también las listas.
+- `AetherApp.kt`: crea e inicia `PlaylistRepository`.
+- `res/values/strings.xml` (26 cadenas nuevas; texto de restablecer actualizado), `backup_rules.xml` y `data_extraction_rules.xml` (incluyen `playlists.txt`), README, docs.
+Decisiones y límites:
+- Las listas guardan IDs estables; las canciones que no estén en la biblioteca (SD desmontada, archivo movido/borrado) NO se eliminan de la lista, solo se ocultan y se indica "N canciones no disponibles ahora". Si un archivo se mueve, su ID cambia y deja de coincidir.
+- Una canción no se repite dentro de una lista (avisa "Ya estaba en la lista").
+- Listas ordenadas alfabéticamente; canciones en el orden en que se añadieron.
+- NO implementado (pendiente): reordenar canciones dentro de una lista, duplicar lista, exportar/importar, portada propia.
+- NO probado: rendimiento con listas muy grandes (se resuelve contra un mapa por ID en `Dispatchers.Default`), restauración desde copia de seguridad, botón atrás tras eliminar.
+
+## Archivos modificados en la Fase 7
+- `app/src/test/.../LibraryQueriesTest.kt` (nuevo, 9 casos): fallbacks de título/artista/álbum, 5 órdenes, álbumes, artistas, búsqueda.
+- `app/build.gradle.kts`: añade `testImplementation("io.mockk:mockk:1.13.13")` (solo pruebas; necesario porque `Song` contiene `android.net.Uri`, que no existe en pruebas JVM).
+- Ningún archivo de `src/main` modificado. Cierra parcialmente P2.
+- Riesgo: si mockk no resuelve o falla con `Uri`, solo fallan las pruebas; `assembleDebug` no se ve afectado (el workflow lo ejecuta aunque fallen los tests).
 
 ## Archivos modificados en la Fase 6
 Nuevos: `util/FolderList.kt` (lógica pura: migración, añadir, quitar), `test/.../FolderListTest.kt` (5 casos).
@@ -94,8 +122,8 @@ Solo documentación nueva: `AETHER_PROGRESS.md`, `AETHER_ARCHITECTURE.md`, `AETH
 ## Hoja de ruta (renumerada tras la Fase 5)
 - Fases 1–5: hechas (ver arriba), ninguna con compilación verificada.
 - Fase 6: varias carpetas (HECHA, sin compilar). La fase correctiva prevista no fue necesaria: el build de la Fase 5 salió verde.
-- Fase 7 (crítica): verificación en dispositivo de F3/F4a/F6, ampliar pruebas (coordinador, caché) y P4 (doble ordenación), según resultados.
-- Fase 8 (alta): listas de reproducción persistentes y cola mejorada.
+- Fase 7: pruebas de LibraryQueries (HECHA, sin ejecutar). Pendiente de la antigua Fase 7: verificación en dispositivo de F3/F4a/F6, pruebas de coordinador y caché, y P4 (doble ordenación), según resultados.
+- Fase 8 (alta): listas de reproducción (HECHA, sin compilar). Pendiente de esta línea: cola mejorada y reordenar canciones dentro de una lista.
 - Fase 9 (alta): temas, idiomas y personalización visual.
 - Fase 10 (alta): marcadores musicales y letras sincronizadas (.lrc).
 - Fase 11 (alta): ecualizador/efectos (`android.media.audiofx`).
@@ -103,6 +131,6 @@ Solo documentación nueva: `AETHER_PROGRESS.md`, `AETHER_ARCHITECTURE.md`, `AETH
 Cada fase se entrega como `AetherPlayer_Phase_NN.zip`.
 
 ## Próximos pasos exactos
-1. Diego: compilar `AetherPlayer_Phase_06.zip` con el workflow y confirmar (o enviar el Summary si falla).
-2. Si compila: instalar el APK y probar en el teléfono, en este orden: (a) actualizar sobre una instalación previa con carpeta única → la biblioteca debe aparecer sin pedir carpeta; (b) Ajustes → Añadir carpeta → quitar una; (c) cerrar la app, pausar y pulsar botón de auriculares (F3); (d) añadir un MP3 y volver a la app tras 2 min (F4a).
-3. Con esos resultados: Fase 7 (correcciones y pruebas) o Fase 8 (listas de reproducción).
+1. Diego: compilar `AetherPlayer_Phase_08.zip` con el workflow y confirmar (o enviar el Summary si falla).
+2. Si compila, probar en el teléfono: (a) Inicio → icono de listas → Nueva lista; (b) menú ⋮ de una canción → Añadir a lista (crear una nueva desde ahí y añadir a una existente; añadir la misma dos veces debe avisar); (c) abrir la lista → Reproducir / Aleatorio; (d) ⋮ → Quitar de la lista; (e) renombrar y eliminar (atrás debe volver a la lista de listas); (f) cerrar la app del todo y reabrir: las listas deben seguir ahí.
+3. Después: Fase 9 (temas, idiomas y personalización visual) o reordenar canciones en listas, según resultados.

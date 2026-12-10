@@ -12,15 +12,18 @@ import com.aetherplayer.music.data.media.QueueStore
 import com.aetherplayer.music.data.model.Album
 import com.aetherplayer.music.data.model.Artist
 import com.aetherplayer.music.data.model.HistoryItem
+import com.aetherplayer.music.data.model.PlaylistView
 import com.aetherplayer.music.data.model.Song
 import com.aetherplayer.music.data.preferences.AccentColor
 import com.aetherplayer.music.data.preferences.AppSettings
 import com.aetherplayer.music.data.preferences.SortOrder
 import com.aetherplayer.music.data.preferences.ThemeMode
 import com.aetherplayer.music.data.preferences.UserPreferencesRepository
+import com.aetherplayer.music.data.repository.AddResult
 import com.aetherplayer.music.data.repository.LibraryQueries
 import com.aetherplayer.music.data.repository.LibraryState
 import com.aetherplayer.music.data.repository.MusicRepository
+import com.aetherplayer.music.data.repository.PlaylistRepository
 import com.aetherplayer.music.player.PlaybackState
 import com.aetherplayer.music.player.PlayerController
 import com.aetherplayer.music.player.PositionState
@@ -54,7 +57,8 @@ class MainViewModel(
     private val library: MusicRepository,
     private val player: PlayerController,
     private val sleepTimer: SleepTimer,
-    private val queueStore: QueueStore
+    private val queueStore: QueueStore,
+    private val playlistRepository: PlaylistRepository
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = preferences.settings
@@ -98,6 +102,12 @@ class MainViewModel(
 
     val history: StateFlow<List<HistoryItem>> = combine(songsById, preferences.history) { byId, records ->
         records.mapNotNull { record -> byId[record.songId]?.let { HistoryItem(it, record.playedAt) } }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    val playlistViews: StateFlow<List<PlaylistView>> = combine(playlistRepository.state, songsById) { state, byId ->
+        state.playlists
+            .map { playlist -> PlaylistView(playlist, playlist.songIds.mapNotNull { byId[it] }) }
+            .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     private val _searchQuery = MutableStateFlow("")
@@ -207,8 +217,9 @@ class MainViewModel(
         player.playSongs(songs, index)
     }
 
-    fun playAll(shuffle: Boolean) {
-        val songs = sortedSongs.value
+    fun playAll(shuffle: Boolean) = playList(sortedSongs.value, shuffle)
+
+    fun playList(songs: List<Song>, shuffle: Boolean) {
         if (songs.isEmpty()) return
         player.setShuffle(shuffle)
         val start = if (shuffle) songs.indices.random() else 0
@@ -241,6 +252,49 @@ class MainViewModel(
         viewModelScope.launch { preferences.toggleFavorite(songId) }
     }
 
+    fun createPlaylist(name: String, firstSongId: String? = null) {
+        viewModelScope.launch {
+            val created = playlistRepository.create(name, firstSongId)
+            notify(
+                when {
+                    created == null -> R.string.playlist_error
+                    firstSongId != null -> R.string.playlist_created_added
+                    else -> R.string.playlist_created
+                }
+            )
+        }
+    }
+
+    fun renamePlaylist(playlistId: String, name: String) {
+        viewModelScope.launch {
+            if (!playlistRepository.rename(playlistId, name)) notify(R.string.playlist_error)
+        }
+    }
+
+    fun deletePlaylist(playlistId: String) {
+        viewModelScope.launch {
+            if (!playlistRepository.delete(playlistId)) notify(R.string.playlist_error)
+        }
+    }
+
+    fun addToPlaylist(playlistId: String, songId: String) {
+        viewModelScope.launch {
+            notify(
+                when (playlistRepository.addSong(playlistId, songId)) {
+                    AddResult.ADDED -> R.string.playlist_song_added
+                    AddResult.ALREADY_PRESENT -> R.string.playlist_song_already
+                    AddResult.FAILED -> R.string.playlist_error
+                }
+            )
+        }
+    }
+
+    fun removeFromPlaylist(playlistId: String, songId: String) {
+        viewModelScope.launch {
+            if (!playlistRepository.removeSong(playlistId, songId)) notify(R.string.playlist_error)
+        }
+    }
+
     fun clearHistory() {
         viewModelScope.launch { preferences.clearHistory() }
     }
@@ -253,6 +307,7 @@ class MainViewModel(
             sleepTimer.cancel()
             player.clearAll()
             queueStore.clear()
+            playlistRepository.clearAll()
             library.clearCache()
             library.releaseAccessExcept(emptySet())
             preferences.resetAll()
@@ -281,7 +336,8 @@ class MainViewModelFactory(private val app: AetherApp) : ViewModelProvider.Facto
                 library = app.musicRepository,
                 player = app.playerController,
                 sleepTimer = app.sleepTimer,
-                queueStore = app.queueStore
+                queueStore = app.queueStore,
+                playlistRepository = app.playlistRepository
             ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")

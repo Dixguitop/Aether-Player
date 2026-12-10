@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
@@ -52,8 +54,10 @@ fun SongItem(
     onPlayNext: () -> Unit,
     onAddToQueue: () -> Unit,
     modifier: Modifier = Modifier,
-    supportingText: String = "${song.displayArtist} • ${song.durationLabel}"
+    supportingText: String = "${song.displayArtist} • ${song.durationLabel}",
+    onRemoveFromList: (() -> Unit)? = null
 ) {
+    val addToPlaylist = LocalAddToPlaylist.current
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -116,6 +120,26 @@ fun SongItem(
                         onAddToQueue()
                     }
                 )
+                if (addToPlaylist != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.playlist_add_to)) },
+                        leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
+                        onClick = {
+                            menuExpanded = false
+                            addToPlaylist(song)
+                        }
+                    )
+                }
+                if (onRemoveFromList != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.playlist_remove_song)) },
+                        leadingIcon = { Icon(Icons.Default.Close, contentDescription = null) },
+                        onClick = {
+                            menuExpanded = false
+                            onRemoveFromList()
+                        }
+                    )
+                }
             }
         }
     }

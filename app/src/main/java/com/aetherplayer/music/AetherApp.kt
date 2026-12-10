@@ -4,6 +4,7 @@ import android.app.Application
 import com.aetherplayer.music.data.media.QueueStore
 import com.aetherplayer.music.data.preferences.UserPreferencesRepository
 import com.aetherplayer.music.data.repository.MusicRepository
+import com.aetherplayer.music.data.repository.PlaylistRepository
 import com.aetherplayer.music.player.PlaybackCoordinator
 import com.aetherplayer.music.player.PlayerController
 import com.aetherplayer.music.player.ResumptionProvider
@@ -32,6 +33,9 @@ class AetherApp : Application() {
     lateinit var queueStore: QueueStore
         private set
 
+    lateinit var playlistRepository: PlaylistRepository
+        private set
+
     lateinit var playbackCoordinator: PlaybackCoordinator
         private set
 
@@ -43,6 +47,7 @@ class AetherApp : Application() {
         preferencesRepository = UserPreferencesRepository(this)
         musicRepository = MusicRepository(this)
         queueStore = QueueStore(this)
+        playlistRepository = PlaylistRepository(this, appScope)
         playerController = PlayerController(this, appScope)
         sleepTimer = SleepTimer(appScope) { playerController.pause() }
         resumptionProvider = ResumptionProvider(preferencesRepository, musicRepository, queueStore)
@@ -55,5 +60,6 @@ class AetherApp : Application() {
         )
         musicRepository.start(appScope, preferencesRepository.settings.map { it.musicFolderUris })
         playbackCoordinator.start()
+        playlistRepository.start()
     }
 }

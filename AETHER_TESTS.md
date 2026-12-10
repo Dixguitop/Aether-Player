@@ -54,3 +54,15 @@ Esto NO sustituye a una compilación: no detecta errores de tipos, de sintaxis n
 - Nueva: `FolderListTest.kt` (5 casos, lógica pura). NO EJECUTADA aquí; la ejecutará el workflow.
 - Verificaciones estáticas: llaves/paréntesis balanceados en los 9 archivos tocados, `strings.xml` válido, sin referencias a `musicFolderUri`, `LibraryState.folderUri`, `setMusicFolderUri` ni `releaseAccessExcept(null)`. Todos los usos de `CachedTrack(` pasan `treeUri`.
 - Pruebas manuales pendientes: ver "Próximos pasos exactos" en AETHER_PROGRESS.md (migración, añadir/quitar carpeta, F3, F4a).
+
+## Fase 7
+- Nueva: `LibraryQueriesTest.kt` (9 casos) con mockk para `Uri`. NO EJECUTADA aquí; la ejecuta `./gradlew testDebugUnitTest` (workflow).
+- Total de archivos de prueba: 8 (StableId, Format, HistoryCodec, QueueDrag, MediaKeys, QueuePlan, FolderList, LibraryQueries).
+- Revisión estática: nombres de funciones/enums usados existen (`SortOrder.*`, `LibraryQueries.sort/albums/artists/search`, `Song.display*`); expectativas calculadas a mano contra el código actual.
+
+## Fase 8
+- Reportado por Diego: compilación de GitHub sin errores tras la Fase 7. Detalle de pruebas no confirmado.
+- Nueva: `PlaylistCodecTest.kt` (6 casos: ida y vuelta, caracteres especiales, separadores crudos, cabecera errónea, líneas mal formadas, duplicados). Resultados esperados calculados a mano; NO EJECUTADA aquí.
+- Verificaciones estáticas: llaves/paréntesis balanceados en los 12 archivos tocados/nuevos; XML válidos; todas las modificaciones de NavGraph/SongItem/SongList/ViewModel/App/Home confirmadas con grep.
+- Pruebas manuales pendientes: ver "Próximos pasos exactos" en AETHER_PROGRESS.md.
+- Sin pruebas automáticas para `PlaylistRepository` (usa `Context`/archivos); candidata a una fase con Robolectric o a extraer lógica pura.

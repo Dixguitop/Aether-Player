@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.Button
@@ -42,7 +43,8 @@ private const val HOME_HISTORY_LIMIT = 5
 fun HomeScreen(
     viewModel: MainViewModel,
     onSearchClick: () -> Unit,
-    onHistoryClick: () -> Unit
+    onHistoryClick: () -> Unit,
+    onPlaylistsClick: () -> Unit
 ) {
     val library by viewModel.libraryState.collectAsStateWithLifecycle()
     val history by viewModel.history.collectAsStateWithLifecycle()
@@ -71,6 +73,9 @@ fun HomeScreen(
                 actions = {
                     IconButton(onClick = onSearchClick) {
                         Icon(Icons.Default.Search, contentDescription = stringResource(R.string.nav_search))
+                    }
+                    IconButton(onClick = onPlaylistsClick) {
+                        Icon(Icons.Default.QueueMusic, contentDescription = stringResource(R.string.nav_playlists))
                     }
                     IconButton(onClick = onHistoryClick) {
                         Icon(Icons.Default.History, contentDescription = stringResource(R.string.nav_history))

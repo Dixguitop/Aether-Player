@@ -2,8 +2,10 @@
 <data-extraction-rules>
     <cloud-backup>
         <include domain="file" path="datastore/aether_prefs.preferences_pb"/>
+        <include domain="file" path="playlists.txt"/>
     </cloud-backup>
     <device-transfer>
         <include domain="file" path="datastore/aether_prefs.preferences_pb"/>
+        <include domain="file" path="playlists.txt"/>
     </device-transfer>
 </data-extraction-rules>
